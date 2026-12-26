@@ -776,6 +776,7 @@
 <div class="toast" id="toast"></div>
 </div>
 
+<!-- PART B-1: core JavaScript -->
 <script>
 /* ═══════════════════════════════════════════════════════════════
    WOLF SECURITY SUITE v12 — JAVASCRIPT (Part B-1)
@@ -2801,7 +2802,7 @@
     if (s.limit) $("#optLimit").value = s.limit;
     if (s.parallel) $("#optParallel").value = s.parallel;
     if (s.smart) $("#optSmart").value = s.smart;
-    if (s.radius) $("#optRadius")?.value = s.radius;
+    if (s.radius) { const radiusInput = $("#optRadius"); if (radiusInput) radiusInput.value = s.radius; }
     if (s.aiKey) $("#aiKey").value = s.aiKey;
     if (s.aiUrl) $("#aiUrl").value = s.aiUrl;
     if (s.aiModel) $("#aiModel").value = s.aiModel;
@@ -2869,7 +2870,9 @@
   window.__wolfReady = true;
 })();
 </script>
-  <script>
+
+<!-- PART B-2: additional panels and initialization -->
+<script>
 /* ═══════════════════════════════════════════════════════════════
    WOLF SECURITY SUITE v12 — JAVASCRIPT (Part B-2)
    New Panels: Remote, WebSecurity, OSINT, Lock, NetworkMap, Monitoring, Backup, Exploit, Pivot, AI, Automation
