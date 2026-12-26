@@ -26,8 +26,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Create project structure
+      - name: Generate project and build APK
         run: |
+          echo "===== 01/25: Create project structure ====="
           mkdir -p app/src/main/java/com/wolf/security
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
@@ -197,8 +198,7 @@ jobs:
           </resources>
           EOF
 
-      - name: Generate 65 module password lists + 500k dictionary
-        run: |
+          echo "===== 02/25: Generate 65 module password lists + 500k dictionary ====="
           echo "════════════════════════════════════════════════════════════"
           echo "  WOLF v12 — Password & Dictionary Generator"
           echo "════════════════════════════════════════════════════════════"
@@ -651,8 +651,8 @@ jobs:
               open(f'app/src/main/res/{folder}/ic_launcher.png', 'wb').write(make_png(size, size))
           print("✅ WOLF icon generated")
           PYEOF_ICON
-                - name: Generate AndroidBridge.kt
-        run: |
+
+          echo "===== 03/25: Generate AndroidBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/AndroidBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -912,8 +912,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate WOLFBrain.kt (100 engines)
-        run: |
+          echo "===== 04/25: Generate WOLFBrain.kt (100 engines) ====="
           cat > app/src/main/java/com/wolf/security/WOLFBrain.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -1403,8 +1402,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate CameraBridge.kt
-        run: |
+          echo "===== 05/25: Generate CameraBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/CameraBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -1692,8 +1690,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate ServicesBridge.kt
-        run: |
+          echo "===== 06/25: Generate ServicesBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/ServicesBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -2188,8 +2185,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate FlipperBridge.kt
-        run: |
+          echo "===== 07/25: Generate FlipperBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/FlipperBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -2466,8 +2462,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate IPStaticBridge.kt
-        run: |
+          echo "===== 08/25: Generate IPStaticBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/IPStaticBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -2625,8 +2620,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate TrackerBridge.kt
-        run: |
+          echo "===== 09/25: Generate TrackerBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/TrackerBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -2837,8 +2831,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate BadUSBBridge.kt
-        run: |
+          echo "===== 10/25: Generate BadUSBBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/BadUSBBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3029,8 +3022,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate LocationBridge.kt
-        run: |
+          echo "===== 11/25: Generate LocationBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/LocationBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3131,8 +3123,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate AIBridge.kt
-        run: |
+          echo "===== 12/25: Generate AIBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/AIBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3234,8 +3225,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate VideoBridge.kt
-        run: |
+          echo "===== 13/25: Generate VideoBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/VideoBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3294,8 +3284,8 @@ jobs:
               }
           }
           KOTLIN_EOF
-                - name: Generate RemoteEliteBridge.kt
-        run: |
+
+          echo "===== 14/25: Generate RemoteEliteBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/RemoteEliteBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3650,8 +3640,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate ExploitBridge.kt
-        run: |
+          echo "===== 15/25: Generate ExploitBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/ExploitBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3731,8 +3720,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate PivotBridge.kt
-        run: |
+          echo "===== 16/25: Generate PivotBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/PivotBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -3833,8 +3821,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate WebSecurityBridge.kt
-        run: |
+          echo "===== 17/25: Generate WebSecurityBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/WebSecurityBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4048,8 +4035,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate OSINTEliteBridge.kt
-        run: |
+          echo "===== 18/25: Generate OSINTEliteBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/OSINTEliteBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4235,8 +4221,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate LockBridge.kt
-        run: |
+          echo "===== 19/25: Generate LockBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/LockBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4333,8 +4318,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate NetworkMapBridge.kt
-        run: |
+          echo "===== 20/25: Generate NetworkMapBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/NetworkMapBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4401,8 +4385,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate MonitoringBridge.kt
-        run: |
+          echo "===== 21/25: Generate MonitoringBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/MonitoringBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4470,8 +4453,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate BackupBridge.kt
-        run: |
+          echo "===== 22/25: Generate BackupBridge.kt ====="
           cat > app/src/main/java/com/wolf/security/BackupBridge.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4551,8 +4533,7 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Generate MainActivity.kt
-        run: |
+          echo "===== 23/25: Generate MainActivity.kt ====="
           cat > app/src/main/java/com/wolf/security/MainActivity.kt << 'KOTLIN_EOF'
           package com.wolf.security
 
@@ -4654,11 +4635,10 @@ jobs:
           }
           KOTLIN_EOF
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+          echo "===== 24/25: Build Debug APK ====="
+          gradle assembleDebug --no-daemon
 
-      - name: Verify APK content
-        run: |
+          echo "===== 25/25: Verify APK content ====="
           echo "=== Assets in APK ==="
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep assets | head -80
           echo ""
